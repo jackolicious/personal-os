@@ -58,6 +58,8 @@ Synthesis and coaching reasoning over structured inputs — needs Sonnet.
 Morning coaching briefing — not just a status report. Surfaces what needs attention,
 makes connections, and recommends one clear action for the day.
 
+Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
+
 ## Trigger: `/personal-os-daily-briefing`
 
 ## Steps
@@ -345,11 +347,13 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
      4. Run `python3 _system/scripts/lint_people_profiles.py --only "<Name>"` and fix every BAD line. A profile with no `## Evidence log` gets an empty one as its last section first
 
 5. **Update open loops**
-   - New commitments → append to `_system/data/open-loops.json`, one per thing someone said they would do. The entry format is in `_system/data/CLAUDE.md`. Always set `title`, `owner` (who said they would do it), `due_date`, `priority`, `status`, `opened_date` (the meeting's date) and `source_files`. Set `context_person` to the other person involved, and `project` when it matches a row in `Projects/CLAUDE.md`
+   - **Close first.** List every open loop whose `owner` or `context_person` was in this meeting. If this meeting gave what was asked for, or settled it, set its status to "archived", and set `closed_date` and `closed_in`. Example: "send me the numbers" is done once they give you the numbers
+   - New commitments → append to `_system/data/open-loops.json`, one per thing someone said they would do and had not done by the end of the meeting. Something approved, answered or decided during the meeting is a decision for the summary, not a loop. The entry format is in `_system/data/CLAUDE.md`. Always set `title`, `owner` (who said they would do it), `due_date`, `priority`, `status`, `opened_date` (the meeting's date) and `source_files`. Set `context_person` to the other person involved, and `project` when it matches a row in `Projects/CLAUDE.md`
    - For each new loop: generate `slug` — lowercase title, spaces to hyphens, strip all chars except a-z/0-9/hyphens, truncate to 40 chars. If not unique in open-loops.json, append -2, -3.
-   - Then check every open loop whose `owner` or `context_person` was in this meeting. If the meeting shows it was done, set its status to "archived", and set `closed_date` and `closed_in`. Example: "send me the numbers" is done once they give you the numbers
 
 6. **Update action items** → append to `Meetings/action-items.md`
+
+   Then run `python3 _system/scripts/check-pronouns.py` on the files and folders you wrote, and fix every line it prints
 
 7. **Log in synthesis-log.json**
 

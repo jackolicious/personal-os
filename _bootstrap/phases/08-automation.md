@@ -1484,6 +1484,60 @@ if __name__ == "__main__":
 
 `chmod +x _system/scripts/check-focus.py`
 
+**`_system/scripts/check-pronouns.py`**
+
+```python
+#!/usr/bin/env python3
+"""List every he or she that People/pronouns.md does not back up.
+
+Usage, from the vault root: python3 _system/scripts/check-pronouns.py FILE_OR_FOLDER...
+"""
+import re
+import sys
+from pathlib import Path
+
+VAULT = Path(__file__).resolve().parents[2]
+WORDS = {"he": r"\b(he|him|his|himself)\b", "she": r"\b(she|her|hers|herself)\b"}
+
+
+def known():
+    """Names, full and first, by the pronouns on record."""
+    names = {"he": set(), "she": set()}
+    page = VAULT / "People/pronouns.md"
+    for row in page.read_text().splitlines() if page.exists() else []:
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        if row.startswith("|") and len(cells) > 1 and cells[0]:
+            for kind in names:
+                if kind in re.split(r"\W+", cells[1].lower()):
+                    names[kind] |= {cells[0].lower(), cells[0].split()[0].lower()}
+    return names
+
+
+def main():
+    names, found = known(), 0
+    for arg in sys.argv[1:]:
+        root = Path(arg)
+        if not root.exists():
+            sys.exit(f"{arg}: not found")
+        for page in sorted(root.rglob("*.md")) if root.is_dir() else [root]:
+            if page.name.endswith("raw.md"):
+                continue
+            for n, line in enumerate(page.read_text(errors="replace").splitlines(), 1):
+                # A person's own folder says who an unnamed "she" is.
+                about = f"{page} {line}".lower()
+                for kind, words in WORDS.items():
+                    hit = re.search(words, line, re.I)
+                    if hit and not any(re.search(rf"\b{re.escape(x)}\b", about) for x in names[kind]):
+                        found += 1
+                        print(f"{page}:{n}: \"{hit.group()}\" is a guess: {line.strip()[:120]}")
+    print(f"{found} to fix. Use the name or \"they\"." if found else "ok")
+    sys.exit(bool(found))
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ---
 
 ## Step 1c: Create the conversation memory scripts
