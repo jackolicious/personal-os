@@ -52,6 +52,9 @@ After scaffold is built, confirm each item before first use.
 **`GOALS.md`:**
 - [ ] Update 30/60/90 objectives to your actual situation
 
+**`HEARTBEAT.md`:**
+- [ ] Replace the Current Focus placeholder, and update its `Last Updated` date whenever you change it
+
 **`PILLARS.md`:**
 - [ ] Confirm pillars were pre-filled from interview Q7
 - [ ] Add keywords for each pillar (used for auto-tagging loops)

@@ -72,6 +72,15 @@ makes connections, and recommends one clear action for the day.
    - Read `GOALS.md` (30/60/90 objectives)
    - Read `profile/preferences/briefing.md` (briefing preferences and coaching tone)
 
+1.2 **Focus file check**
+   - Run `python3 _system/scripts/check-focus.py`
+   - If it prints anything, add this section, and do not coach from the files it names:
+     ```
+     ### Focus files need you
+     - [each line it printed]
+     ```
+   - If it prints nothing, omit this section
+
 1.5 **Unrouted inbox items**
    - Check if `Inbox/_unrouted.md` exists and contains any list-item entries (lines beginning with `- `)
    - If yes, add this section to the briefing:

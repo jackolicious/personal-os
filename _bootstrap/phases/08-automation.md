@@ -1229,6 +1229,79 @@ done
 
 ---
 
+## Step 1b: Create the focus file check
+
+`HEARTBEAT.md`, `GOALS.md` and `PILLARS.md` load in every session, so a blank or outdated one
+misleads every answer, and nothing else in the vault contradicts it. The daily briefing runs this
+script and lists what it finds.
+
+The date moves only when you change your goals, pillars or focus. The nightly job writes other
+parts of `HEARTBEAT.md` and must leave `Last Updated` alone, or the check can never fire.
+
+**`_system/scripts/check-focus.py`**
+
+```python
+#!/usr/bin/env python3
+"""Report focus files that are blank or out of date.
+
+CLAUDE.md loads these files in every session, so a stale one misleads every answer.
+Prints one line per problem file and nothing when all are current. Exits 1 on any problem.
+
+Usage: check-focus.py [--vault PATH]
+"""
+import argparse
+import datetime as dt
+import re
+import sys
+from pathlib import Path
+
+MAX_DAYS = {"HEARTBEAT.md": 14, "GOALS.md": 90, "PILLARS.md": 180}
+# Text the templates ship with. Seeing it means nobody filled the file in.
+BLANK = re.compile(r"\[Update weekly|\[Pillar \d+ Name\]|\[What this covers\]|^TBD\b", re.M)
+UPDATED = re.compile(r"^Last Updated: *(\d{4}-\d\d-\d\d)", re.M)
+
+
+def problem(path, max_days, today):
+    if not path.exists():
+        return "missing"
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if BLANK.search(text):
+        return "still has template text, never filled in"
+    found = UPDATED.search(text)
+    if not found:
+        return "has no 'Last Updated: YYYY-MM-DD' line, so nobody can tell if it is current"
+    try:
+        age = (today - dt.date.fromisoformat(found.group(1))).days
+    except ValueError:
+        return "has an invalid Last Updated date"
+    if age > max_days:
+        return f"last updated {age} days ago (limit {max_days})"
+    return None
+
+
+def problems(vault, today=None):
+    today = today or dt.date.today()
+    found = ((name, problem(vault / name, days, today)) for name, days in MAX_DAYS.items())
+    return [f"{name}: {why}" for name, why in found if why]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--vault", type=Path, default=Path(__file__).resolve().parents[2])
+    out = problems(ap.parse_args().vault)
+    if out:
+        print("\n".join(out))
+    return 1 if out else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+`chmod +x _system/scripts/check-focus.py`
+
+---
+
 ## Step 2: Write vault operational permissions
 
 Create `.claude/settings.json` with this content so automated `claude --print` calls
@@ -1241,6 +1314,7 @@ Create `.claude/settings.json` with this content so automated `claude --print` c
       "Read(*)",
       "Write(*)",
       "Edit(*)",
+      "Bash(python3 _system/scripts/check-focus.py)",
       "Bash(find *)",
       "Bash(ls *)",
       "Bash(mv *)",
@@ -1346,6 +1420,7 @@ object drops the `permissions` block Step 2 just wrote, which silently breaks th
   "permissions": {
     "allow": [
       "Read(*)", "Write(*)", "Edit(*)",
+      "Bash(python3 _system/scripts/check-focus.py)",
       "Bash(find *)", "Bash(ls *)", "Bash(mv *)", "Bash(mkdir *)",
       "Bash(markitdown *)", "Bash(md5 *)", "Bash(md5sum *)",
       "Bash(cat *)", "Bash(grep *)", "Bash(date *)"
