@@ -1223,7 +1223,10 @@ while true; do
       echo "$(date): Step 0, scanning Inbox for new files..." | tee -a "$LOG"
       [ -f "$VAULT_DIR/Inbox/_index.md" ] || printf "| File | Type | Status | Added |\n|------|------|--------|-------|\n" > "$VAULT_DIR/Inbox/_index.md"
       [ -f "$VAULT_DIR/Inbox/_unrouted.md" ] || printf "# Inbox, Unrouted Files\n\nFiles the nightly router could not classify. Rename or move them to help it next time.\n\n" > "$VAULT_DIR/Inbox/_unrouted.md"
-      find "$VAULT_DIR/Inbox" -maxdepth 1 -type f ! -name '_*' | while IFS= read -r FILE; do
+      # One level of subfolders counts, because transcript tools export to Inbox/transcripts/.
+      # CLAUDE.md holds the rules for reading this folder. It is not an inbox item.
+      find "$VAULT_DIR/Inbox" -maxdepth 2 \( -type d \( -name '_*' -o -name archive \) -prune \) -o \
+        \( -type f ! -name '_*' ! -name '.*' ! -name CLAUDE.md -print \) | while IFS= read -r FILE; do
         grep -qF "| $FILE |" "$VAULT_DIR/Inbox/_index.md" || \
           printf "| %s | unknown | pending | %s |\n" "$FILE" "$TODAY" >> "$VAULT_DIR/Inbox/_index.md"
       done
@@ -1922,30 +1925,46 @@ fails, and a vault on a synced drive usually has one.
 
 ---
 
-## Step 3: Register the automation loop with launchd
+## Step 3: Create the background job switch
 
-This registers `run-nightly.sh` as a persistent macOS service. launchd starts it
-automatically at login and restarts it if it exits. The `PathState` guard means
-launchd only keeps it alive once `run-nightly.sh` exists — so it is safe to load
-this plist before the script is created.
+`automation.sh` is the only place that registers `run-nightly.sh` with macOS. launchd starts the
+loop at login and restarts it if it exits. `off` removes it again.
+
+launchd does not read your shell profile, so its `PATH` would miss `~/.local/bin`, where the Claude
+Code installer puts `claude`. The script finds `claude` while your shell can and records the folder.
+
+**`_system/scripts/automation.sh`**
 
 ```bash
-VAULT_DIR="$(pwd)"
-PLIST_LABEL="com.personalos.loop"
-PLIST_PATH="$HOME/Library/LaunchAgents/${PLIST_LABEL}.plist"
-CLAUDE_BIN="$(command -v claude)"
+#!/bin/bash
+# Turn the nightly background job on or off.  Usage: automation.sh on | off | status
+set -euo pipefail
+VAULT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LABEL="com.personalos.loop"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+JOB="gui/$(id -u)/$LABEL"
+xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 
-cat > "$PLIST_PATH" << PLIST
+case "${1:-}" in
+on)
+  [ -f "$VAULT_DIR/run-nightly.sh" ] || { echo "run-nightly.sh is missing, finish the install first." >&2; exit 1; }
+  CLAUDE_BIN="$(command -v claude)" || { echo "claude is not on your PATH." >&2; exit 1; }
+  JOB_PATH="$(dirname "$CLAUDE_BIN"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+  # An npm install of claude also needs node.
+  if NODE_BIN="$(command -v node)"; then JOB_PATH="$(dirname "$NODE_BIN"):$JOB_PATH"; fi
+  V="$(xml "$VAULT_DIR")"
+  mkdir -p "$(dirname "$PLIST")" "$VAULT_DIR/_system/logs"
+  cat > "$PLIST" << PLIST_END
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>${PLIST_LABEL}</string>
+  <string>$LABEL</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>${VAULT_DIR}/run-nightly.sh</string>
+    <string>$V/run-nightly.sh</string>
   </array>
   <key>RunAtLoad</key>
   <true/>
@@ -1953,29 +1972,43 @@ cat > "$PLIST_PATH" << PLIST
   <dict>
     <key>PathState</key>
     <dict>
-      <key>${VAULT_DIR}/run-nightly.sh</key>
+      <key>$V/run-nightly.sh</key>
       <true/>
     </dict>
   </dict>
   <key>WorkingDirectory</key>
-  <string>${VAULT_DIR}</string>
+  <string>$V</string>
   <key>StandardOutPath</key>
-  <string>${VAULT_DIR}/_system/logs/loop.log</string>
+  <string>$V/_system/logs/loop.log</string>
   <key>StandardErrorPath</key>
-  <string>${VAULT_DIR}/_system/logs/loop-error.log</string>
+  <string>$V/_system/logs/loop-error.log</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    <string>$(xml "$JOB_PATH")</string>
   </dict>
 </dict>
 </plist>
-PLIST
-
-launchctl load "$PLIST_PATH"
-echo "Automation loop registered. It will start automatically once run-nightly.sh exists."
+PLIST_END
+  launchctl bootout "$JOB" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
+  echo "on: the background job is running. It works at 2am, 5am and Sunday 8pm."
+  echo "Keep the Mac awake: System Settings > Battery > Options > Prevent automatic sleeping on power adapter."
+  ;;
+off)
+  launchctl bootout "$JOB" 2>/dev/null || true
+  rm -f "$PLIST"
+  echo "off: nothing runs in the background. Your files are untouched."
+  ;;
+status)
+  if launchctl print "$JOB" >/dev/null 2>&1; then echo "on"; else echo "off"; fi
+  ;;
+*)
+  echo "Usage: automation.sh on | off | status" >&2; exit 2 ;;
+esac
 ```
 
-To check status: `launchctl list | grep personalos`
-To stop: `launchctl unload "$HOME/Library/LaunchAgents/com.personalos.loop.plist"`
-To restart: `launchctl kickstart gui/$(id -u)/com.personalos.loop`
+`chmod +x _system/scripts/automation.sh`
+
+If interview Q9 was yes, run `bash _system/scripts/automation.sh on`. If it was no or is missing, do
+not run it.

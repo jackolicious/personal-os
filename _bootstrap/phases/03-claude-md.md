@@ -89,20 +89,22 @@ Extract/triage: `claude-haiku-4-5` | Synthesize/draft: `claude-sonnet-5`
 Raw inputs only. Nothing here is processed or synthesized yet.
 
 ## Structure
+Files can sit at the top of `Inbox/` or in one of these folders. Both are processed.
+
 | Folder | Contains | Process with |
 |--------|---------|--------------|
 | `links/` | .txt or .md files with one URL each | `/personal-os-ingest-url` |
 | `pdfs/` | Raw PDFs awaiting conversion | `_system/workflows/pdf-ingestion.md` |
 | `transcripts/` | Meeting transcripts (see sources below) | `_system/workflows/meeting-notes.md` |
 | `scratch/` | Fleeting notes, unstructured | `/personal-os-process-inbox` |
-| `archive/` | Processed originals (read-only) — never reprocessed | — |
+| `_archive/` | Processed originals, read-only and never reprocessed | none |
 
 ## Supported transcript sources
-All tools export to `Inbox/transcripts/` as `.md` or `.txt` files.
+Get each transcript into `Inbox/transcripts/` as a `.md` or `.txt` file.
 
 | Tool | How to get files here |
 |------|-----------------------|
-| **Granola** | Configure export folder to `Inbox/transcripts/` in Granola settings |
+| **Granola** | It has no folder export. Connect it once with `claude mcp add granola --transport http https://mcp.granola.ai/mcp`, sign in with `/mcp`, then ask Claude to save new transcripts to `Inbox/transcripts/`. Or copy and paste one into a file |
 | **Fireflies** | Set up Zapier/webhook to POST summaries → save to `Inbox/transcripts/` |
 | **Zoom AI Companion** | Use Zoom MCP (`/zoom-transcript`) or download summary from zoom.us/recording |
 | **Otter.ai** | Export transcript as TXT/MD → move to `Inbox/transcripts/` |
@@ -133,8 +135,8 @@ a sentence into a meeting you record.
 ## Processing rules
 - Never modify originals — outputs go to `Meetings/` or `1on1s/`
 - PDFs: convert with markitdown → annotate → file to `Knowledge/annotated/`
-- After processing any file: log it in `_system/data/synthesis-log.json`, then move the original to `Inbox/archive/[subfolder]/`
-- Originals in `archive/` are immutable — they are never modified or reprocessed
+- After processing any file: log it in `_system/data/synthesis-log.json`, then move the original to `Inbox/_archive/`
+- Originals in `_archive/` are immutable. They are never modified or reprocessed
 - If unsure where something belongs, file to `scratch/` and flag in `HEARTBEAT.md`
 - Read `_index.md` first to see what's already been processed before scanning any subfolder
 ```

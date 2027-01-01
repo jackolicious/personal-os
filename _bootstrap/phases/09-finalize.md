@@ -25,22 +25,17 @@ After scaffold is built, confirm each item before first use.
 
 ### Required before Day 1
 
-**Granola transcript path:**
-- [ ] Open Granola Settings → Obsidian integration
-- [ ] Set export folder to: `[vault path]/Inbox/transcripts/`
-- [ ] Test: export one transcript and verify it appears in `Inbox/transcripts/`
+**Meeting transcripts:**
+- [ ] Set up your tool from the table in `Inbox/CLAUDE.md`
+- [ ] Test: put one transcript in `Inbox/transcripts/`, run `/personal-os-process-inbox`, and check that a summary appears in `Meetings/` or `1on1s/`
 
 **markitdown:**
 - [ ] `pip install markitdown`
 - [ ] Test: `markitdown --version`
 
-**Mac sleep:**
+**Background job (only if the interview answer was yes):**
+- [ ] `bash _system/scripts/automation.sh status` prints `on`
 - [ ] System Settings → Battery → Options → "Prevent automatic sleeping on power adapter when display is off" → ON
-
-**Nightly loop:**
-- [ ] Open a dedicated terminal tab
-- [ ] `bash run-nightly.sh`
-- [ ] Confirm it's running (leave tab open)
 
 ### Personalization (fill in before first session)
 
@@ -109,7 +104,7 @@ After completing all phases, run these checks:
 4. `ls .claude/commands/` — should show 20 command files (including personal-os-brief.md, personal-os-decide.md, and personal-os-forget.md)
 5. `ls _system/workflows/` — should show 19 workflow files (including brief.md and decision-record.md)
 6. `ls profile/preferences/` — should show 7 files: synthesis.md, communication.md, briefing.md, writing-style.md, decisions.md, 1on1.md, knowledge.md (plus calendar.md when calendar integration is configured)
-7. `bash run-nightly.sh` in a separate tab — confirm it starts without error
+7. `bash -n run-nightly.sh` prints nothing, and `bash _system/scripts/automation.sh status` matches the interview answer. Do not start the loop by hand, a second copy would do the work twice
 8. `cat PILLARS.md` — should show 4–6 pillar sections with keywords
 
 9. `cat profile/preferences/decisions.md` — read the seven decision principles and rewrite any you

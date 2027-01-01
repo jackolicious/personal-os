@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Install as a new user would, in a throwaway home, and follow every pointer setup leaves behind.
+# The old setup copied a note that pointed at files it never copied, and every text check passed.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+echo "=== 24-new-user-install ==="
+python3 - "$ROOT" <<'PY'
+import os, plistlib, re, subprocess, sys, tempfile
+from pathlib import Path
+
+root = Path(sys.argv[1])
+counts = {True: 0, False: 0}
+def check(ok, label):
+    print(("PASS: " if ok else "FAIL: ") + label)
+    counts[bool(ok)] += 1
+
+tmp = tempfile.TemporaryDirectory()
+home = Path(tmp.name).resolve() / "new user"
+bin_ = home / ".local/bin"
+bin_.mkdir(parents=True)
+def stub(name, body):
+    (bin_ / name).write_text("#!/bin/bash\n" + body)
+    (bin_ / name).chmod(0o755)
+stub("claude", 'printf "%s\\n" "$PWD" "$@" > "$HOME/claude-got"\n')
+stub("launchctl", 'echo "$*" >> "$HOME/launchctl-calls"\n[ "$1" != print ] || [ -f "$HOME/Library/LaunchAgents/com.personalos.loop.plist" ]\n')
+ENV = {"HOME": str(home), "PATH": f"{bin_}:{os.environ['PATH']}", "LC_ALL": os.environ.get("LC_ALL", "en_US.UTF-8")}
+def run(*cmd, cwd=home, stdin="", env=ENV):
+    return subprocess.run([str(c) for c in cmd], cwd=cwd, input=stdin, capture_output=True, text=True, env=env)
+
+# --- setup.sh -----------------------------------------------------------------------
+vault = home / "My Vault"
+r = run("bash", root / "setup.sh", vault)
+check(r.returncode == 0, "setup works with a path and no questions, and no git identity")
+boot = vault / "_bootstrap"
+pointer = (vault / "personal-os-bootstrap.md").read_text() if r.returncode == 0 else ""
+check("_bootstrap/README.md" in pointer and (boot / "README.md").exists(), "the starting note points at a file that was copied")
+guide = (boot / "README.md").read_text() if (boot / "README.md").exists() else ""
+wanted = re.findall(r"^\| \d \| `([\w-]+\.md)`", guide, re.M)
+have = sorted(p.name for p in (boot / "phases").glob("*.md")) if boot.exists() else []
+check(len(wanted) == 10 and wanted == have, "the guide lists exactly the phases that were copied")
+check(not (boot / "tests").exists() and not (vault / "setup.sh").exists() and not (vault / ".gitignore").exists(),
+      "developer files and the repo's own ignore list stay out of the vault")
+check(not (home / "Library").exists() and not (home / "launchctl-calls").exists(), "setup starts nothing in the background")
+last = r.stdout.strip().splitlines()[-1].strip() if r.stdout.strip() else "false"
+run("bash", "-c", last)
+got = (home / "claude-got").read_text().splitlines() if (home / "claude-got").exists() else []
+check(got[:1] == [str(vault)] and "personal-os-bootstrap.md" in " ".join(got[1:]), "the printed command opens Claude in the vault and starts the install")
+
+r = run("bash", root / "setup.sh", stdin="~/asked\n")
+check(r.returncode == 0 and (home / "asked/_bootstrap/README.md").exists(), "setup works when it asks for the path")
+check(run("bash", root / "setup.sh", vault).returncode != 0, "a folder with files in it is refused without a yes")
+inside = root / "my-vault-test"
+check(run("bash", root / "setup.sh", inside).returncode != 0 and not inside.exists(), "a vault inside the public clone is refused")
+
+# --- The install order ----------------------------------------------------------------
+steps = guide.split("# Bootstrap\n")[-1]
+check("00-interview.md` yourself" in steps and steps.index("00-interview") < steps.index("phases 1 to 8"), "the interview runs first, in the conversation")
+check("setup.sh` is in" in steps and "setup.sh` is in" in pointer, "the install refuses to run in the public clone")
+
+# --- The background job -----------------------------------------------------------------
+p8 = (root / "_bootstrap/phases/08-automation.md").read_text()
+def script(mark):
+    found = [b for b in re.findall(r"```bash\n(#!.*?\n)```\n", p8, re.S) if mark in b]
+    return found[0] if len(found) == 1 else "exit 9\n"
+(vault / "_system/scripts").mkdir(parents=True)
+(vault / "_system/scripts/automation.sh").write_text(script("Turn the nightly background job"))
+auto = lambda verb: run("bash", "_system/scripts/automation.sh", verb, cwd=vault)
+plist = home / "Library/LaunchAgents/com.personalos.loop.plist"
+check(auto("on").returncode != 0 and not plist.exists(), "the job refuses to start before the install is finished")
+(vault / "run-nightly.sh").write_text("#!/bin/bash\n")
+r = auto("on")
+job = plistlib.loads(plist.read_bytes()) if plist.exists() else {}
+found = run("/bin/bash", "-c", "command -v claude", env={"HOME": str(home), "PATH": job.get("EnvironmentVariables", {}).get("PATH", "/bin")})
+check(r.returncode == 0 and found.stdout.strip() == str(bin_ / "claude"), "the job finds claude in ~/.local/bin")
+check(job.get("ProgramArguments", [""])[-1] == str(vault / "run-nightly.sh"), "the job runs this vault's loop, on a path with a space")
+check(auto("status").stdout.strip() == "on", "status says on")
+check(auto("off").returncode == 0 and not plist.exists() and auto("status").stdout.strip() == "off", "off removes it")
+
+# --- The nightly scan finds what people are told to export ---------------------------------
+loop = script("Personal OS, persistent automation loop")
+m = re.search(r'find "\$VAULT_DIR/Inbox" .*?(?=\| while)', loop, re.S)
+inbox = home / "scan/Inbox"
+for f in ("top.md", "transcripts/2027-01-04 Standup.md", "pdfs/a.pdf", "CLAUDE.md", "_index.md", "_archive/old.md", "_archive/transcripts/older.md", ".DS_Store"):
+    (inbox / f).parent.mkdir(parents=True, exist_ok=True)
+    (inbox / f).write_text("x")
+out = run("bash", "-c", m.group(0) if m else "false", env={**ENV, "VAULT_DIR": str(home / "scan")}).stdout
+check(sorted(Path(l).relative_to(inbox).as_posix() for l in out.splitlines()) == ["pdfs/a.pdf", "top.md", "transcripts/2027-01-04 Standup.md"],
+      "the scan takes transcripts in subfolders and leaves the rules, indexes and archive alone")
+stale = [p.name for p in (root / "_bootstrap/phases").glob("*.md") if "Inbox/archive" in p.read_text()]
+check(not stale, "every workflow archives to the one folder the scan skips")
+
+print(f"\nResults: {counts[True]} passed, {counts[False]} failed")
+sys.exit(1 if counts[False] else 0)
+PY

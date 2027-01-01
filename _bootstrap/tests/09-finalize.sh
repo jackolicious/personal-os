@@ -62,7 +62,7 @@ phase_present 'workflow files' \
   "Workflow files count check present"
 phase_present 'profile/preferences/' \
   "Preference files count check present"
-phase_present 'run-nightly.sh.*executable\|executable.*run-nightly\|bash run-nightly' \
+phase_present 'bash -n run-nightly.sh' \
   "run-nightly.sh executable/startup check present"
 phase_present 'PILLARS.md' \
   "PILLARS.md content check present"

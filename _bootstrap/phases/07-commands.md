@@ -18,7 +18,7 @@ At the end, ask: "Should I send this to Telegram?"
 Process all new items in the Inbox.
 
 1. Load `Inbox/CLAUDE.md` and `_system/data/synthesis-log.json`
-2. Scan each Inbox subfolder for files not in synthesis-log
+2. Scan `Inbox/` and its subfolders for files not in synthesis-log. Skip `_archive/`, `CLAUDE.md` and names starting with `_`
 3. Classify each new file: link | transcript | pdf | note | unrouted
 4. For each file, complete all steps in the matching workflow from `_system/workflows/` — each workflow ends with updating synthesis-log.json, setting Status in `Inbox/_index.md`, and moving the original to `Inbox/_archive/[filename]`. Do not advance to the next file until all workflow steps are done.
 5. Report: N files processed, N skipped, any errors
@@ -61,7 +61,7 @@ $ARGUMENTS contains the URL.
 4. Save annotated to `Knowledge/annotated/[slug].md`
 5. Append a row to `Knowledge/annotated/_index.md`: `| [slug].md | url | [top 3–5 key_concepts] | [today] |`
 6. Update `_system/data/synthesis-log.json`
-7. Move `Inbox/links/[slug].md` to `Inbox/archive/links/[slug].md`
+7. Move `Inbox/links/[slug].md` to `Inbox/_archive/[slug].md`
 8. Report: title, key concepts extracted, connections identified
 ```
 

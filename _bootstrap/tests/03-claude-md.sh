@@ -90,7 +90,7 @@ echo "-- Inbox/CLAUDE.md template --"
 check_present "YYYY-MM-DD" "inbox: file naming convention YYYY-MM-DD"
 check_present "Never modify originals\|never modify originals" \
   "inbox: rule never modify originals"
-check_present "archive\|Inbox/archive" "inbox: rule archive after processing"
+check_present "Inbox/_archive" "inbox: rule archive after processing"
 check_present "synthesis-log\.json" "inbox: log in synthesis-log.json"
 check_present "immutable" "inbox: originals in archive are immutable"
 
