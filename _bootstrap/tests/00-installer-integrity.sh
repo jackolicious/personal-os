@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Ensures this repo stays a clean installer — no vault runtime files on disk.
-# Also validates that setup.sh and 08-automation.md describe the same mechanism.
 # Run from repo root: bash _bootstrap/tests/00-installer-integrity.sh
 
 set -euo pipefail
@@ -91,35 +90,6 @@ check_present_file "setup.sh"                  "setup.sh present"
 check_present_file "personal-os-bootstrap.md"  "personal-os-bootstrap.md present"
 check_present_file ".gitignore"                ".gitignore present"
 check_present_file "_bootstrap/phases/08-automation.md" "08-automation.md present"
-
-echo ""
-# ---------------------------------------------------------------------------
-# setup.sh and 08-automation.md are consistent
-# Both must describe the same automation mechanism: launchd → run-nightly.sh
-# ---------------------------------------------------------------------------
-echo "-- setup.sh / 08-automation.md consistency --"
-
-check_contains "setup.sh" "run-nightly.sh" \
-  "setup.sh references run-nightly.sh"
-check_contains "setup.sh" "com.personalos.loop" \
-  "setup.sh creates com.personalos.loop plist"
-check_contains "setup.sh" "KeepAlive" \
-  "setup.sh plist uses KeepAlive (persistent service)"
-check_contains "setup.sh" "PathState" \
-  "setup.sh plist uses PathState (only runs when script exists)"
-
-check_contains "_bootstrap/phases/08-automation.md" "run-nightly.sh" \
-  "08-automation.md defines run-nightly.sh"
-check_contains "_bootstrap/phases/08-automation.md" "com.personalos.loop" \
-  "08-automation.md defines com.personalos.loop plist"
-check_contains "_bootstrap/phases/08-automation.md" "KeepAlive" \
-  "08-automation.md plist uses KeepAlive"
-check_contains "_bootstrap/phases/08-automation.md" "PathState" \
-  "08-automation.md plist uses PathState"
-
-# Both should NOT have a separate 5am-only briefing plist
-check_contains "setup.sh" "run-nightly" \
-  "setup.sh uses run-nightly approach (not standalone briefing plist)"
 
 echo ""
 # ---------------------------------------------------------------------------

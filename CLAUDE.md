@@ -6,6 +6,8 @@ This is a **bootstrap development repo**. Its purpose is to develop and maintain
 
 Anything that belongs in the post-installation environment (behavioral rules for the running assistant, vault lookup preferences, etc.) must be **delivered by the bootstrap** onto the target machine, not placed here. If you catch yourself adding a guideline that only makes sense after installation, put it in the bootstrap output instead.
 
+**If the user wants to install or try Personal OS,** do not build a vault in this folder. It is a public repository. Follow `personal-os-bootstrap.md`.
+
 ---
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.

@@ -9,7 +9,7 @@ _Depends on: Phase 1 (directories must exist)_
 .trash/
 *.DS_Store
 Inbox/pdfs/*.pdf
-Inbox/archive/pdfs/*.pdf
+Inbox/_archive/*.pdf
 _system/logs/*.log
 .env
 ```

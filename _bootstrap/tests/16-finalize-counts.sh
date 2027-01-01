@@ -35,13 +35,12 @@ workflows=$(grep -c '^### `_system/workflows/' "$ROOT/_bootstrap/phases/06-workf
 # `[^`]*` rather than `[A-Za-z_/]*`. The character class had no digits, so `1on1s/CLAUDE.md` fell
 # out of the count and the "corrected" number in Phase 9 was still wrong by one. A derivation that
 # agrees with the doc while both disagree with reality is the failure this test exists to catch.
-claudemds=$(grep -c '^### `[^`]*CLAUDE\.md`' "$ROOT/_bootstrap/phases/03-claude-md.md")
+claudemds=$(cat "$ROOT"/_bootstrap/phases/0[1-8]*.md | grep -c '^### `[^`]*CLAUDE\.md`')
 
 # Preference modules are created in TWO phases: communication.md comes from phase 03, the rest from
 # phase 05. Counting one phase produced a number the user's `ls` would never match.
-# calendar.md is conditional on calendar integration, so it stays out of the unconditional count.
 prefs=$(cat "$ROOT/_bootstrap/phases/03-claude-md.md" "$ROOT/_bootstrap/phases/05-templates.md" \
-        | grep '^### `profile/preferences/' | grep -vc 'created only if')
+        | grep -c '^### `profile/preferences/')
 
 compare "command count"   "$commands"  "$(stated 'command files')"
 compare "workflow count"  "$workflows" "$(stated 'workflow files')"

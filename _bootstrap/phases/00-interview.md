@@ -76,6 +76,15 @@ _(The raw text stays on your Mac, outside the vault, and goes to Claude the same
 
 ---
 
+**Q9:** Should your Mac process new notes overnight and have a briefing ready each morning?
+
+- **Yes**: a background job runs at 2am, 5am and Sunday evening, using your Claude plan. Your Mac has to be on and plugged in
+- **No**: run `/personal-os-process-inbox`, `/personal-os-nightly` and `/personal-os-daily-briefing` when you want them
+
+_(You can change this any time with `bash _system/scripts/automation.sh on` or `off`.)_
+
+---
+
 ## After all answers: write `_bootstrap/interview-answers.md`
 
 ```markdown
@@ -109,6 +118,9 @@ _Captured during bootstrap setup_
 
 ## Conversation memory
 [Q8 answer: vault, all or off]
+
+## Background job
+[Q9 answer: yes or no]
 ```
 
 **Confirm with one line** ("Interview complete — answers saved to _bootstrap/interview-answers.md"), then proceed to Phase 1.

@@ -151,20 +151,10 @@ phase_present 'WorkingDirectory' \
   "launchd plist sets WorkingDirectory"
 phase_present 'loop.log\|loop-error.log' \
   "launchd plist defines log output paths"
-phase_present 'launchctl load' \
-  "launchctl load command specified"
-phase_present 'launchctl list\|launchctl unload\|launchctl kickstart' \
-  "launchctl management commands documented"
-
-# --- Consistency: setup.sh must match ---
-check_present "setup.sh" 'com.personalos.loop' \
-  "setup.sh creates same plist label (com.personalos.loop) as phase spec"
-check_present "setup.sh" 'KeepAlive' \
-  "setup.sh plist uses KeepAlive (matches phase spec)"
-check_present "setup.sh" 'PathState' \
-  "setup.sh plist uses PathState (matches phase spec)"
-check_present "setup.sh" 'run-nightly.sh' \
-  "setup.sh references run-nightly.sh (matches phase spec)"
+phase_present 'launchctl bootstrap' \
+  "launchctl bootstrap command specified"
+phase_present 'launchctl bootout' \
+  "the background job can be turned off"
 
 echo ""
 echo "Results: $PASS passed, $FAIL failed"

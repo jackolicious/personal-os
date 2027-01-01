@@ -28,7 +28,7 @@ echo "=== 10-prose-hooks ==="
 # --- The step exists and installs the pieces ---------------------------------
 for pair in "Step 2b:Phase 8 has a prose guard step" \
             "no-em-dashes\.sh:Phase 8 creates the hook script" \
-            "chmod +x .claude/hooks/no-em-dashes.sh:Phase 8 makes the hook executable" \
+            "\*\*.\.claude/hooks/no-em-dashes\.sh.\*\*:Phase 8 marks the hook as a file setup installs" \
             "PreToolUse:Phase 8 registers the hook on PreToolUse" \
             "Write|Edit|MultiEdit:Phase 8 matches the write tools"; do
   pat="${pair%%:*}"; label="${pair#*:}"

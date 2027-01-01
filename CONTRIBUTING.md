@@ -20,7 +20,7 @@ Personal OS is a meta prompt — a single file you paste into Claude Code to sca
 
 1. **Fork and branch.** Work on a branch named for what you're changing: `fix/nightly-step-numbering`, `feat/project-health-tracking`.
 
-2. **Test your changes.** Run the affected workflow against a real vault. The bootstrap has a validation phase (Phase 11) — use it.
+2. **Test your changes.** Run the affected workflow against a real vault. Phase 9 validates a finished install.
 
 3. **Be concrete in PRs.** Describe what you changed, why, and what you tested. "Made cascade better" is not enough. "Cascade was regenerating all three audience drafts even when only one changed — added per-audience dirty flag to step 2" is.
 
@@ -37,7 +37,7 @@ Personal OS is a meta prompt — a single file you paste into Claude Code to sca
   The budget is real, so it now has a guard reading this line. If you would rather hold 70, the
   Commands table is where the room is: it runs 15 rows and duplicates `.claude/commands/`, which
   the harness discovers on its own.
-- The Phase 10 personalization checklist — it must stay accurate for first-time setup
+- The Phase 9 personalization checklist. It must stay accurate for first-time setup
 
 ## Issues
 
