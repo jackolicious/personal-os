@@ -1857,7 +1857,7 @@ esac
 # Raw captured content is not the vault owner's prose. raw.md is the immutable copy a workflow
 # writes next to a synthesized summary, so it carries the speaker's words verbatim.
 case "$FILE_LC" in
-  */inbox/*|*-transcript.md|*/raw.md) exit 0 ;;
+  */inbox/*|*-transcript.md|*/raw.md|*-raw.md) exit 0 ;;
 esac
 
 # Concatenate every field a write can arrive in. An if/elif chain stops at the first one

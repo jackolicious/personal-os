@@ -215,7 +215,7 @@ makes connections, and recommends one clear action for the day.
 *Want to update any open loops? Run `/personal-os-open-loops` | Start cascade? `/personal-os-cascade`*
 
 ## Telegram delivery (optional)
-After generating the briefing, ask: "Should I send this to Telegram?"
+If a user is in the conversation, ask after the briefing: "Should I send this to Telegram?" An overnight run has nobody to ask, so leave the question out.
 If yes, post the briefing to the configured Telegram chat.
 ```
 
@@ -332,7 +332,7 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
 
 2. **Check synthesis-log.json** — if hash already in log, skip
 
-3. **Create raw copy** (immutable) as `raw.md` in destination folder
+3. **Create raw copy** (immutable): `raw.md` in the meeting's own folder, or `YYYY-MM-DD-raw.md` in `sessions/` for a 1on1, where every session shares the folder. Use the meeting's date. If that name is taken, add `-2`. Never overwrite a raw copy
 
 4. **Generate summary** using appropriate template
    - Extract decisions, action items, open loops, themes
@@ -345,7 +345,7 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
      4. Run `python3 _system/scripts/lint_people_profiles.py --only "<Name>"` and fix every BAD line. A profile with no `## Evidence log` gets an empty one as its last section first
 
 5. **Update open loops**
-   - New commitments → append to `_system/data/open-loops.json` with priority and due date
+   - New commitments → append to `_system/data/open-loops.json`, one per thing someone said they would do. The entry format is in `_system/data/CLAUDE.md`. Always set `title`, `owner` (who said they would do it), `due_date`, `priority`, `status`, `opened_date` (the meeting's date) and `source_files`. Set `context_person` to the other person involved, and `project` when it matches a row in `Projects/CLAUDE.md`
    - For each new loop: generate `slug` — lowercase title, spaces to hyphens, strip all chars except a-z/0-9/hyphens, truncate to 40 chars. If not unique in open-loops.json, append -2, -3.
    - Closed commitments → set status to "archived"
 
@@ -1017,8 +1017,8 @@ For each 1on1 summary and meeting summary processed tonight:
 
 ### Step 7: Last contact update
 For each 1on1 session processed tonight:
-- Update `Last contact:` in `1on1s/[Name]/CLAUDE.md` to today's date
-- If person is in `People/stakeholders.md`, update their `Last contact:` field there too
+- Update `Last contact:` in `1on1s/[Name]/CLAUDE.md` to the session's date, unless a later date is already there
+- If person is in `People/stakeholders.md`, update their `Last contact:` field there too. Do the same in `People/team.md`
 
 ### Step 8: Update directory indexes
 After all files are processed, refresh each `_index.md`:
@@ -1212,7 +1212,7 @@ Save output to `_system/briefings/week-ahead-YYYY-MM-DD.md` (YYYY-MM-DD = Sunday
 *Update a loop? `/personal-os-open-loops` | Run 1on1 prep? `/personal-os-1on1-prep [name]`*
 
 ## Telegram delivery (optional)
-After saving, ask: "Should I send this to Telegram?"
+If a user is in the conversation, ask after saving: "Should I send this to Telegram?" Otherwise leave the question out.
 If yes, post the brief to the configured Telegram chat.
 ```
 

@@ -172,7 +172,7 @@ session count, and last contact — enabling targeted reads without scanning the
   open-loops.md   ← active commitments and follow-ups (append-only)
   sessions/
     _index.md              ← session index: date, key topic, summary link (auto-maintained)
-    YYYY-MM-DD.md          ← raw notes (immutable after session)
+    YYYY-MM-DD-raw.md      ← the original transcript or notes (immutable)
     YYYY-MM-DD-summary.md  ← processed summary (structured)
 _forget.md        ← the forget register, written by /personal-os-forget
 ```

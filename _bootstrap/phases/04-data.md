@@ -1,6 +1,88 @@
 # Phase 4: Data Models
 _Depends on: Phase 1 (directories must exist)_
 
+### `_system/data/CLAUDE.md`
+
+````markdown
+# Data files
+
+Workflows write these. Each entry uses the format below, with every field present and `null` where
+the source does not say.
+
+## open-loops.json
+```json
+{
+  "id": "loop-001",
+  "title": "string — the commitment or open question",
+  "slug": "string | null — URL-safe acknowledgment identifier, auto-generated on creation (e.g. 'prep-q3-roadmap'); null for entries created before this feature",
+  "canonical_id": "string | null — null for canonical entries; loop ID of parent for merged duplicates",
+  "owner": "string — who owns resolution",
+  "context_person": "string | null",
+  "context_meeting": "string | null",
+  "project": "string | null",
+  "pillar": "string | null — matches a pillar name from PILLARS.md; auto-tagged by nightly synthesis",
+  "requires_focus": "boolean — true if resolving this loop requires uninterrupted deep work (no external dependency)",
+  "priority": "critical | high | medium | low",
+  "status": "open | in-progress | blocked | archived | merged",
+  "opened_date": "YYYY-MM-DD",
+  "due_date": "YYYY-MM-DD | null",
+  "closed_date": "YYYY-MM-DD | null",
+  "closed_in": "string | null — path of the file that triggered the close",
+  "notes": "string — append-only updates separated by | date |",
+  "source_files": ["path to originating note"]
+}
+```
+
+## decisions.json
+```json
+{
+  "id": "dec-001",
+  "decision": "string — what was decided",
+  "date": "YYYY-MM-DD",
+  "made_by": "string",
+  "context": "string — why",
+  "alternatives_considered": "string | null",
+  "source_file": "path",
+  "review_date": "YYYY-MM-DD | null",
+  "expected_outcome": "string | null — what should be true by review_date if this call was right",
+  "record": "path | null — the Decisions/<slug>/decision.md long form, when one exists"
+}
+```
+
+## career-evidence.json
+```json
+{
+  "id": "ev-001",
+  "type": "feedback | outcome | growth",
+  "date": "YYYY-MM-DD",
+  "title": "string — one-line portable summary, resume-ready",
+  "detail": "string — what happened, verbatim or paraphrased from source",
+  "from": "string | null — person who gave feedback or can attest to the outcome",
+  "context": "string — meeting title or 1on1 name it came from",
+  "source_file": "path to originating note",
+  "tags": ["string — skill area, project, or theme"],
+  "starred": false
+}
+```
+
+`feedback` is praise from a named person. `outcome` is something shipped or resolved. `growth` is something handled differently than before.
+
+## synthesis-log.json
+One entry per file in `processed_files`, keyed by its path in the vault.
+```json
+{
+  "hash": "md5 of file contents at processing time",
+  "processed_at": "ISO timestamp",
+  "processing_type": "annotation | summary | synthesis | connection | profile-synthesis",
+  "output_files": ["paths of files created/updated"],
+  "wiki_connections_made": ["wiki page paths updated"],
+  "open_loops_created": ["loop IDs created"],
+  "career_evidence_created": ["ev-IDs created from this file"],
+  "annotation_version": 1
+}
+```
+````
+
 ### `_system/data/open-loops.json`
 
 ```json

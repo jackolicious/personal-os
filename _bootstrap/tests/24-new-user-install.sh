@@ -65,7 +65,7 @@ spec = importlib.util.spec_from_file_location("write_files", root / "_bootstrap/
 writer = importlib.util.module_from_spec(spec); sys.dont_write_bytecode = True; spec.loader.exec_module(writer)
 shipped = writer.files(root / "_bootstrap/phases")
 marks = {m for p in (root / "_bootstrap/phases").glob("0[1-8]*.md") for l in p.read_text().splitlines() if (m := (writer.MARK.match(l) or [None, None])[1])}
-absent = sorted(m for m in marks if "[" not in m and m not in writer.SKIP and m not in shipped)
+absent = sorted(m for m in marks if "[" not in m and m not in shipped)
 check(not absent, f"every file a phase names has content {absent or ''}")
 commands = list((vault / ".claude/commands").glob("*.md"))
 asked = {w for c in commands for w in re.findall(r"_system/workflows/[\w-]+\.md", c.read_text())}
@@ -83,6 +83,9 @@ bad = [p.name for p in [vault / "run-nightly.sh", *vault.glob("_system/scripts/*
        if run("bash", "-n", p).returncode or not os.access(p, os.X_OK)]
 check(not bad and (vault / "run-nightly.sh").exists(), "every shell script parses and is executable")
 check(run(sys.executable, "_system/scripts/memory.py", "check", cwd=vault).stdout == "ok\n", "a new vault reports itself healthy")
+notes = (vault / "_system/workflows/meeting-notes.md").read_text()
+check("YYYY-MM-DD-raw.md" in notes and "Never overwrite a raw copy" in notes, "two 1on1s with one person keep both transcripts")
+check('"owner"' in (vault / "_system/data/CLAUDE.md").read_text() and "_system/data/CLAUDE.md" in notes, "the entry formats are installed where workflows can read them")
 named = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"\bJack\b", p.read_text(errors="replace"))]
 check(not named, f"nothing installed names the framework's author {named or ''}")
 mine = home / "mine"; mine.mkdir(); (mine / "GOALS.md").write_text("my goals")
