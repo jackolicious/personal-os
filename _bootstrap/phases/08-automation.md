@@ -10,6 +10,8 @@ failed attempt that the retry logic below recovers from.
 macOS ships no `timeout(1)`, so this prefers coreutils `timeout`/`gtimeout` when present and
 falls back to a perl alarm shim, which is always available at `/usr/bin/perl`.
 
+**`_system/scripts/with-timeout.sh`**
+
 ```bash
 #!/usr/bin/env bash
 # Portable command timeout for the nightly loop.
@@ -1067,6 +1069,8 @@ if __name__ == "__main__":
 
 ## Step 1: Create `run-nightly.sh`
 
+**`run-nightly.sh`**
+
 ```bash
 #!/bin/bash
 # Personal OS, persistent automation loop
@@ -1223,7 +1227,10 @@ while true; do
       echo "$(date): Step 0, scanning Inbox for new files..." | tee -a "$LOG"
       [ -f "$VAULT_DIR/Inbox/_index.md" ] || printf "| File | Type | Status | Added |\n|------|------|--------|-------|\n" > "$VAULT_DIR/Inbox/_index.md"
       [ -f "$VAULT_DIR/Inbox/_unrouted.md" ] || printf "# Inbox, Unrouted Files\n\nFiles the nightly router could not classify. Rename or move them to help it next time.\n\n" > "$VAULT_DIR/Inbox/_unrouted.md"
-      find "$VAULT_DIR/Inbox" -maxdepth 1 -type f ! -name '_*' | while IFS= read -r FILE; do
+      # One level of subfolders counts, because transcript tools export to Inbox/transcripts/.
+      # CLAUDE.md holds the rules for reading this folder. It is not an inbox item.
+      find "$VAULT_DIR/Inbox" -maxdepth 2 \( -type d \( -name '_*' -o -name archive \) -prune \) -o \
+        \( -type f ! -name '_*' ! -name '.*' ! -name CLAUDE.md -print \) | while IFS= read -r FILE; do
         grep -qF "| $FILE |" "$VAULT_DIR/Inbox/_index.md" || \
           printf "| %s | unknown | pending | %s |\n" "$FILE" "$TODAY" >> "$VAULT_DIR/Inbox/_index.md"
       done
@@ -1235,6 +1242,8 @@ while true; do
           "Read _system/data/synthesis-log.json and Inbox/_index.md.
 Output one file path per line for each file where Status=pending and not already in synthesis-log. No other text." \
           > "$QUEUE" 2>> "$LOG"; then
+          # Oldest meeting first, by the date in the name, so a later one can close what an earlier one opened.
+          awk -F/ '{ print $NF "\t" $0 }' "$QUEUE" | sort | cut -f2- > "$QUEUE.sorted" && mv "$QUEUE.sorted" "$QUEUE"
           date > "$VAULT_DIR/_system/logs/.pass-queue-done-$TODAY"
         fi
       fi
@@ -1328,10 +1337,16 @@ Per-file extraction (Steps 1-3) is already complete for tonight. Stop." || true
 
       echo "$(date): Generating daily briefing (attempt $((brief_att + 1))/3)..." | tee -a "$LOG"
       if with_timeout "$PASS_TIMEOUT" claude --model claude-sonnet-5 --print --no-session-persistence \
-        "$(cat "$VAULT_DIR/.claude/commands/personal-os-daily-briefing.md")" \
+        "$(cat "$VAULT_DIR/.claude/commands/personal-os-daily-briefing.md")
+
+This is the overnight run. Nobody can answer, so ask nothing. Start with the title and end with the last section. Add no comments of your own before or after." \
         > "$BRIEF_FILE.partial" 2>> "$LOG"; then
         # Write the real path only on success, so a timeout leaves no half-written briefing
         # that the `[ ! -f ]` guard above would then treat as today's finished work.
+        # Drop anything said before the title.
+        if grep '^# ' "$BRIEF_FILE.partial" >/dev/null; then
+          sed -n '/^# /,$p' "$BRIEF_FILE.partial" > "$BRIEF_FILE.clean" && mv "$BRIEF_FILE.clean" "$BRIEF_FILE.partial"
+        fi
         mv "$BRIEF_FILE.partial" "$BRIEF_FILE"
         bash "$VAULT_DIR/_system/scripts/notify-enqueue.sh" --now \
           --id "briefing-$TODAY" --title "Daily briefing ready" \
@@ -1748,8 +1763,11 @@ echo "memory: stopped after $MAX_BATCHES batches, the rest waits for tomorrow."
 
 ## Step 2: Write vault operational permissions
 
-Create `.claude/settings.json` with this content so automated `claude --print` calls
-(nightly synthesis, daily briefing) do not prompt for tool approvals:
+The overnight `claude --print` calls cannot ask for approval, so this allows what they need: reading and
+writing in the vault, and the vault's own scripts. The hooks are the session-start health check
+(Step 1c) and the prose guard (Step 2b).
+
+**`.claude/settings.json`**
 
 ```json
 {
@@ -1758,8 +1776,8 @@ Create `.claude/settings.json` with this content so automated `claude --print` c
       "Read(*)",
       "Write(*)",
       "Edit(*)",
-      "Bash(python3 _system/scripts/check-focus.py)",
-      "Bash(python3 _system/scripts/memory.py *)",
+      "Bash(python3 _system/scripts/*)",
+      "Bash(bash _system/scripts/notify-enqueue.sh *)",
       "Bash(find *)",
       "Bash(ls *)",
       "Bash(mv *)",
@@ -1778,10 +1796,34 @@ Create `.claude/settings.json` with this content so automated `claude --print` c
       "mcp__claude_ai_Gmail__create_label",
       "mcp__claude_ai_Gmail__list_labels"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/_system/scripts/memory.py check --hook",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-em-dashes.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
-
 
 ## Step 2b: Install the prose guard hook
 
@@ -1789,7 +1831,7 @@ The vault's writing rules (Phase 3, `profile/preferences/communication.md`) ban 
 stated in prose is followed when convenient. Install a `PreToolUse` hook so a Write or Edit that
 introduces an em dash is blocked and retried.
 
-Create `.claude/hooks/no-em-dashes.sh`:
+**`.claude/hooks/no-em-dashes.sh`**
 
 ```bash
 #!/bin/bash
@@ -1823,7 +1865,7 @@ esac
 # Raw captured content is not the vault owner's prose. raw.md is the immutable copy a workflow
 # writes next to a synthesized summary, so it carries the speaker's words verbatim.
 case "$FILE_LC" in
-  */inbox/*|*-transcript.md|*/raw.md) exit 0 ;;
+  */inbox/*|*-transcript.md|*/raw.md|*-raw.md) exit 0 ;;
 esac
 
 # Concatenate every field a write can arrive in. An if/elif chain stops at the first one
@@ -1849,57 +1891,6 @@ esac
 exit 0
 ```
 
-Make it executable:
-
-```bash
-chmod +x .claude/hooks/no-em-dashes.sh
-```
-
-Then merge a `hooks` block into `.claude/settings.json`. Write ONE object holding both keys.
-Appending a second `{ ... }` produces invalid JSON, and replacing the file with a hooks-only
-object drops the `permissions` block Step 2 just wrote, which silently breaks the headless
-`claude --print` calls the nightly loop makes:
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "Read(*)", "Write(*)", "Edit(*)",
-      "Bash(python3 _system/scripts/check-focus.py)",
-      "Bash(python3 _system/scripts/memory.py *)",
-      "Bash(find *)", "Bash(ls *)", "Bash(mv *)", "Bash(mkdir *)",
-      "Bash(markitdown *)", "Bash(md5 *)", "Bash(md5sum *)",
-      "Bash(cat *)", "Bash(grep *)", "Bash(date *)"
-    ]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/_system/scripts/memory.py check --hook",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-em-dashes.sh"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
 **Quote `$CLAUDE_PROJECT_DIR`.** This is not cosmetic. Most vaults live on a path with a space in
 it (`~/Google Drive/My Drive/...`, `~/Library/Mobile Documents/...`, `~/OneDrive/My Notes`). Written
 unquoted as `$CLAUDE_PROJECT_DIR/.claude/hooks/no-em-dashes.sh`, the shell splits on the space,
@@ -1922,30 +1913,46 @@ fails, and a vault on a synced drive usually has one.
 
 ---
 
-## Step 3: Register the automation loop with launchd
+## Step 3: Create the background job switch
 
-This registers `run-nightly.sh` as a persistent macOS service. launchd starts it
-automatically at login and restarts it if it exits. The `PathState` guard means
-launchd only keeps it alive once `run-nightly.sh` exists — so it is safe to load
-this plist before the script is created.
+`automation.sh` is the only place that registers `run-nightly.sh` with macOS. launchd starts the
+loop at login and restarts it if it exits. `off` removes it again.
+
+launchd does not read your shell profile, so its `PATH` would miss `~/.local/bin`, where the Claude
+Code installer puts `claude`. The script finds `claude` while your shell can and records the folder.
+
+**`_system/scripts/automation.sh`**
 
 ```bash
-VAULT_DIR="$(pwd)"
-PLIST_LABEL="com.personalos.loop"
-PLIST_PATH="$HOME/Library/LaunchAgents/${PLIST_LABEL}.plist"
-CLAUDE_BIN="$(command -v claude)"
+#!/bin/bash
+# Turn the nightly background job on or off.  Usage: automation.sh on | off | status
+set -euo pipefail
+VAULT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+LABEL="com.personalos.loop"
+PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+JOB="gui/$(id -u)/$LABEL"
+xml() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
 
-cat > "$PLIST_PATH" << PLIST
+case "${1:-}" in
+on)
+  [ -f "$VAULT_DIR/run-nightly.sh" ] || { echo "run-nightly.sh is missing, finish the install first." >&2; exit 1; }
+  CLAUDE_BIN="$(command -v claude)" || { echo "claude is not on your PATH." >&2; exit 1; }
+  JOB_PATH="$(dirname "$CLAUDE_BIN"):/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+  # An npm install of claude also needs node.
+  if NODE_BIN="$(command -v node)"; then JOB_PATH="$(dirname "$NODE_BIN"):$JOB_PATH"; fi
+  V="$(xml "$VAULT_DIR")"
+  mkdir -p "$(dirname "$PLIST")" "$VAULT_DIR/_system/logs"
+  cat > "$PLIST" << PLIST_END
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
   <key>Label</key>
-  <string>${PLIST_LABEL}</string>
+  <string>$LABEL</string>
   <key>ProgramArguments</key>
   <array>
     <string>/bin/bash</string>
-    <string>${VAULT_DIR}/run-nightly.sh</string>
+    <string>$V/run-nightly.sh</string>
   </array>
   <key>RunAtLoad</key>
   <true/>
@@ -1953,29 +1960,43 @@ cat > "$PLIST_PATH" << PLIST
   <dict>
     <key>PathState</key>
     <dict>
-      <key>${VAULT_DIR}/run-nightly.sh</key>
+      <key>$V/run-nightly.sh</key>
       <true/>
     </dict>
   </dict>
   <key>WorkingDirectory</key>
-  <string>${VAULT_DIR}</string>
+  <string>$V</string>
   <key>StandardOutPath</key>
-  <string>${VAULT_DIR}/_system/logs/loop.log</string>
+  <string>$V/_system/logs/loop.log</string>
   <key>StandardErrorPath</key>
-  <string>${VAULT_DIR}/_system/logs/loop-error.log</string>
+  <string>$V/_system/logs/loop-error.log</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
-    <string>/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin</string>
+    <string>$(xml "$JOB_PATH")</string>
   </dict>
 </dict>
 </plist>
-PLIST
-
-launchctl load "$PLIST_PATH"
-echo "Automation loop registered. It will start automatically once run-nightly.sh exists."
+PLIST_END
+  launchctl bootout "$JOB" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$PLIST"
+  echo "on: the background job is running. It works at 2am, 5am and Sunday 8pm."
+  echo "Keep the Mac awake: System Settings > Battery > Options > Prevent automatic sleeping on power adapter."
+  ;;
+off)
+  launchctl bootout "$JOB" 2>/dev/null || true
+  rm -f "$PLIST"
+  echo "off: nothing runs in the background. Your files are untouched."
+  ;;
+status)
+  if launchctl print "$JOB" >/dev/null 2>&1; then echo "on"; else echo "off"; fi
+  ;;
+*)
+  echo "Usage: automation.sh on | off | status" >&2; exit 2 ;;
+esac
 ```
 
-To check status: `launchctl list | grep personalos`
-To stop: `launchctl unload "$HOME/Library/LaunchAgents/com.personalos.loop.plist"`
-To restart: `launchctl kickstart gui/$(id -u)/com.personalos.loop`
+`chmod +x _system/scripts/automation.sh`
+
+If interview Q9 was yes, run `bash _system/scripts/automation.sh on`. If it was no or is missing, do
+not run it.

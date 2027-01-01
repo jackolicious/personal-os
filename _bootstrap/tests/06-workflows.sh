@@ -189,8 +189,8 @@ check_present "$FILE" "open-loops.json" \
 check_present "$FILE" "slug" \
   "meeting-notes: generates slug on loop creation"
 
-check_present "$FILE" "Inbox/archive/" \
-  "meeting-notes: archives to Inbox/archive/"
+check_present "$FILE" "Inbox/_archive/" \
+  "meeting-notes: archives to Inbox/_archive/"
 
 echo ""
 
@@ -208,8 +208,8 @@ check_present "$FILE" "markitdown" \
 check_present "$FILE" "Knowledge/annotated/" \
   "pdf-ingestion: files to Knowledge/annotated/"
 
-check_present "$FILE" "Inbox/archive/pdfs/" \
-  "pdf-ingestion: archives to Inbox/archive/pdfs/"
+check_present "$FILE" 'move PDF and converted .md to `Inbox/_archive/' \
+  "pdf-ingestion: archives to Inbox/_archive/"
 
 check_present "$FILE" "synthesis-log.json" \
   "pdf-ingestion: logs to synthesis-log.json"

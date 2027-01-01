@@ -9,7 +9,7 @@ Generate the daily coaching briefing.
 Load `profile/preferences/briefing.md` first — this governs tone, depth, and what to surface.
 Then follow `_system/workflows/daily-briefing.md` exactly.
 
-At the end, ask: "Should I send this to Telegram?"
+If a user is in the conversation, ask at the end: "Should I send this to Telegram?" Otherwise leave the question out.
 ```
 
 ### `.claude/commands/personal-os-process-inbox.md`
@@ -18,7 +18,7 @@ At the end, ask: "Should I send this to Telegram?"
 Process all new items in the Inbox.
 
 1. Load `Inbox/CLAUDE.md` and `_system/data/synthesis-log.json`
-2. Scan each Inbox subfolder for files not in synthesis-log
+2. Scan `Inbox/` and its subfolders for files not in synthesis-log. Skip `_archive/`, `CLAUDE.md` and names starting with `_`
 3. Classify each new file: link | transcript | pdf | note | unrouted
 4. For each file, complete all steps in the matching workflow from `_system/workflows/` — each workflow ends with updating synthesis-log.json, setting Status in `Inbox/_index.md`, and moving the original to `Inbox/_archive/[filename]`. Do not advance to the next file until all workflow steps are done.
 5. Report: N files processed, N skipped, any errors
@@ -61,7 +61,7 @@ $ARGUMENTS contains the URL.
 4. Save annotated to `Knowledge/annotated/[slug].md`
 5. Append a row to `Knowledge/annotated/_index.md`: `| [slug].md | url | [top 3–5 key_concepts] | [today] |`
 6. Update `_system/data/synthesis-log.json`
-7. Move `Inbox/links/[slug].md` to `Inbox/archive/links/[slug].md`
+7. Move `Inbox/links/[slug].md` to `Inbox/_archive/[slug].md`
 8. Report: title, key concepts extracted, connections identified
 ```
 
@@ -274,7 +274,7 @@ Follow _system/workflows/wiki-query.md exactly.
 ### `.claude/commands/personal-os-ghostwriter-init.md`
 
 ```markdown
-Synthesize Jack's writing style guide from samples.
+Synthesize your writing style guide from samples.
 
 Run once after setup to generate Knowledge/writing/style-guide.md.
 Re-run whenever Knowledge/writing/samples.md changes.
@@ -285,7 +285,7 @@ Follow _system/workflows/ghostwriter-init.md exactly.
 ### `.claude/commands/personal-os-ghostwriter.md`
 
 ```markdown
-Write in Jack's voice. Use proactively whenever Jack asks to write, draft, compose, or polish any communication: Slack posts, cascades, PRDs, emails, external comms. Trigger on: "draft a...", "write a...", "help me write...", "polish this...", "rewrite this...", or any writing request.
+Write in the vault owner's voice. Use proactively whenever they ask to write, draft, compose, or polish any communication: Slack posts, cascades, PRDs, emails, external comms. Trigger on: "draft a...", "write a...", "help me write...", "polish this...", "rewrite this...", or any writing request.
 
 $ARGUMENTS may contain a prompt to draft from or text to polish.
 

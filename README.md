@@ -59,27 +59,14 @@ All of them run inside `run-nightly.sh`. **Required Mac setting:** System Settin
 
 ## Quickstart
 
-**Fastest path:** Open this repo in Claude Code — it will read `personal-os-bootstrap.md` and walk you through setup automatically (~20 minutes).
-
-Or manually:
-
 ```bash
-# Clone and run setup (macOS)
 git clone https://github.com/jackolicious/personal-os.git
-cd personal-os
-bash setup.sh
+bash personal-os/setup.sh
 ```
 
-`setup.sh` checks prerequisites, creates your vault at a path you choose, wires up the launchd jobs for 5am briefing and 2am synthesis, and walks you through transcript tool configuration. It takes about 2 minutes.
+Setup asks where your vault should go, copies the installer there, and prints one command to run next. That command starts Claude, which interviews you and builds the vault in about 20 minutes. Nothing runs in the background unless you say yes in the interview.
 
-Then:
-
-```bash
-cd ~/personal-os   # or wherever you chose
-claude
-# Paste the contents of personal-os-bootstrap.md into the prompt
-# Follow phases 1–11 (~20 minutes)
-```
+Or open this repo in Claude Code and say "install this". It puts your vault in a folder of its own, never in the clone.
 
 **Before your first real session:**
 - Fill in your name, company, start date
