@@ -96,6 +96,25 @@ Types:
 
 ---
 
+### `_system/data/memory-config.json`
+
+Set from interview Q8. Use `vault` when there is no answer. `_system/scripts/memory.py` reads it.
+
+```json
+{
+  "conversations": "vault"
+}
+```
+
+| Value | The nightly job reads |
+|-------|-----------------------|
+| `vault` | Claude Code conversations started in this folder |
+| `all` | Every Claude Code and Cowork conversation on this Mac |
+| `off` | None |
+
+`memory.py` creates two files beside it. `memory-state.json` records how far it has read, and
+`memory-ledger.jsonl` keeps one line per run.
+
 ### `_system/data/synthesis-log.json`
 
 ```json

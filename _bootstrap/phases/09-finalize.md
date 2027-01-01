@@ -55,6 +55,10 @@ After scaffold is built, confirm each item before first use.
 **`HEARTBEAT.md`:**
 - [ ] Replace the Current Focus placeholder, and update its `Last Updated` date whenever you change it
 
+**Conversation memory:**
+- [ ] Confirm `_system/data/memory-config.json` matches the interview answer: `vault`, `all` or `off`
+- [ ] Test: `python3 _system/scripts/memory.py check` prints `ok`
+
 **`PILLARS.md`:**
 - [ ] Confirm pillars were pre-filled from interview Q7
 - [ ] Add keywords for each pillar (used for auto-tagging loops)
