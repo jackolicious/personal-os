@@ -9,7 +9,7 @@ Generate the daily coaching briefing.
 Load `profile/preferences/briefing.md` first — this governs tone, depth, and what to surface.
 Then follow `_system/workflows/daily-briefing.md` exactly.
 
-At the end, ask: "Should I send this to Telegram?"
+If a user is in the conversation, ask at the end: "Should I send this to Telegram?" Otherwise leave the question out.
 ```
 
 ### `.claude/commands/personal-os-process-inbox.md`

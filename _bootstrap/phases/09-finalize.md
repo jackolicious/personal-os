@@ -98,7 +98,7 @@ After scaffold is built, confirm each item before first use.
 
 After completing all phases, run these checks:
 
-1. `find . -name "CLAUDE.md" | sort` — should show 11 CLAUDE.md files
+1. `find . -name "CLAUDE.md" | sort` — should show 12 CLAUDE.md files
 2. `cat _system/data/synthesis-log.json` — should be valid JSON with empty processed_files
 3. `cat _system/data/open-loops.json` — should be valid JSON with empty loops array
 4. `ls .claude/commands/` — should show 20 command files (including personal-os-brief.md, personal-os-decide.md, and personal-os-forget.md)
