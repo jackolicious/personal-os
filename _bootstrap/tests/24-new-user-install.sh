@@ -58,6 +58,14 @@ check("00-interview.md` yourself" in steps and steps.index("00-interview") < ste
 named = [p for p in re.findall(r"`([\w./-]+\.(?:md|json|sh))`", steps.split("**Personalize.**")[-1]) if "/" in p or p.isupper()]
 check(named and all((vault / p).exists() for p in named), "every file Claude is told to fill in exists")
 
+p8 = (root / "_bootstrap/phases/08-automation.md").read_text()
+def script(mark):
+    found = [b for b in re.findall(r"```bash\n(#!.*?\n)```\n", p8, re.S) if mark in b]
+    return found[0] if len(found) == 1 else "exit 9\n"
+auto = lambda verb: run("bash", "_system/scripts/automation.sh", verb, cwd=vault)
+plist = home / "Library/LaunchAgents/com.personalos.loop.plist"
+loop = script("Personal OS, persistent automation loop")
+
 # --- The files setup wrote -----------------------------------------------------------------
 sys.path.insert(0, str(root / "_bootstrap"))
 import importlib.util
@@ -83,6 +91,10 @@ bad = [p.name for p in [vault / "run-nightly.sh", *vault.glob("_system/scripts/*
        if run("bash", "-n", p).returncode or not os.access(p, os.X_OK)]
 check(not bad and (vault / "run-nightly.sh").exists(), "every shell script parses and is executable")
 check(run(sys.executable, "_system/scripts/memory.py", "check", cwd=vault).stdout == "ok\n", "a new vault reports itself healthy")
+line = next((l.strip() for l in loop.splitlines() if '"$QUEUE.sorted"' in l), "false")
+(home / "q").write_text("/v/Inbox/2026-12-31 b.md\n/v/Inbox/transcripts/2026-12-17 a.md\n/v/Inbox/2026-12-30 c.md\n")
+run("bash", "-c", line, env={**ENV, "QUEUE": str(home / "q")})
+check(re.findall(r"12-\d\d", (home / "q").read_text()) == ["12-17", "12-30", "12-31"], "meetings are processed oldest first, whatever folder they are in")
 notes = (vault / "_system/workflows/meeting-notes.md").read_text()
 check("YYYY-MM-DD-raw.md" in notes and "Never overwrite a raw copy" in notes, "two 1on1s with one person keep both transcripts")
 check('"owner"' in (vault / "_system/data/CLAUDE.md").read_text() and "_system/data/CLAUDE.md" in notes, "the entry formats are installed where workflows can read them")
@@ -94,12 +106,7 @@ check(r.returncode == 0 and (mine / "GOALS.md").read_text() == "my goals" and "k
 check("setup.sh` is in" in steps and "setup.sh` is in" in pointer, "the install refuses to run in the public clone")
 
 # --- The background job -----------------------------------------------------------------
-p8 = (root / "_bootstrap/phases/08-automation.md").read_text()
-def script(mark):
-    found = [b for b in re.findall(r"```bash\n(#!.*?\n)```\n", p8, re.S) if mark in b]
-    return found[0] if len(found) == 1 else "exit 9\n"
-auto = lambda verb: run("bash", "_system/scripts/automation.sh", verb, cwd=vault)
-plist = home / "Library/LaunchAgents/com.personalos.loop.plist"
+
 (vault / "run-nightly.sh").unlink()
 check(auto("on").returncode != 0 and not plist.exists(), "the job refuses to start before the install is finished")
 (vault / "run-nightly.sh").write_text("#!/bin/bash\n")
@@ -112,7 +119,6 @@ check(auto("status").stdout.strip() == "on", "status says on")
 check(auto("off").returncode == 0 and not plist.exists() and auto("status").stdout.strip() == "off", "off removes it")
 
 # --- The nightly scan finds what people are told to export ---------------------------------
-loop = script("Personal OS, persistent automation loop")
 m = re.search(r'find "\$VAULT_DIR/Inbox" .*?(?=\| while)', loop, re.S)
 inbox = home / "scan/Inbox"
 for f in ("top.md", "transcripts/2027-01-04 Standup.md", "pdfs/a.pdf", "CLAUDE.md", "_index.md", "_archive/old.md", "_archive/transcripts/older.md", ".DS_Store"):

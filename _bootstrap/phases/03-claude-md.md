@@ -316,7 +316,7 @@ Use `_system/templates/wiki-page.md`. Pages live in `wiki/concepts/`, `wiki/mark
 - New evidence changes a statement: rewrite it under `What is true now`, then add the old one to `History` with the date it stopped being true.
 - New evidence agrees: add the citation. Do not add a second statement.
 - Two sources conflict and neither settles it: keep both, dated, and mark `Unclear`.
-- End each statement with its source: `([[source-file]], YYYY-MM-DD)`. Mark a guess `Inferred`. A wiki page is never the source for another page, because repeating a mistake would make it look like evidence.
+- End each statement with its source: `([[source-file]], YYYY-MM-DD)`. Link a file that exists. For a meeting that is `[[Meetings/[folder]/summary]]`, not the folder. Mark a guess `Inferred`. A wiki page is never the source for another page, because repeating a mistake would make it look like evidence.
 - An older page made of dated sections: move it to this format the next time you update it. Older sections go to `History`.
 ````
 
