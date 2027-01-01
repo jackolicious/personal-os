@@ -75,7 +75,7 @@ Extract/triage: `claude-haiku-4-5` | Synthesize/draft: `claude-sonnet-5`
 - Check `_system/data/synthesis-log.json` before processing any file
 - Never modify files in `Knowledge/annotated/` or `Inbox/transcripts/`
 - Open loops are append only. Archive them, do not delete them
-- Wiki pages: append dated sections, never rewrite core content. Person profiles follow `1on1s/CLAUDE.md` instead: a rewritten, cited current picture above an append-only Evidence log
+- Wiki pages state what is true now. When something changes, rewrite the statement and move the old one to `History` with its date. Never delete a page. Person profiles follow `1on1s/CLAUDE.md` instead: a rewritten, cited current picture above an append-only Evidence log
 - A real call (deal, price, scope, hire, org move, vendor, commitment) gets a decision record via `/personal-os-decide`, with exactly one accountable approver and the logged why
 - Load `profile/preferences/synthesis.md` for any briefing or synthesis. Workflows load their own specific preference module
 - `_system/` is managed by automation, do not edit files there directly
@@ -167,7 +167,7 @@ _forget.md        ← the forget register, written by /personal-os-forget
 Use `/personal-os-new-1on1 [name]`, which creates from `_system/templates/person-folder.md` and `_system/templates/person-profile.md`
 
 ## Profile contract
-A profile covers anyone you keep one for, at work or outside it. Its relationship label is the one you give it. This section overrides the root "Wiki pages: append dated sections" rule for profiles, and `_system/scripts/lint_people_profiles.py` enforces it.
+A profile covers anyone you keep one for, at work or outside it. Its relationship label is the one you give it. This section overrides the root wiki page rule for profiles, and `_system/scripts/lint_people_profiles.py` enforces it.
 
 - **Current picture.** Everything above `## Evidence log` describes the person as of today. Writers rewrite it in place: merge a new observation into the bullet it sharpens, replace a bullet it supersedes, drop one that no longer holds. Never add `### Appended` or `## Synthesis as of` blocks.
 - **Evidence log.** `## Evidence log` is the last section and is append-only. Each update adds one `### YYYY-MM-DD, [label](sessions/YYYY-MM-DD-summary.md)` entry. A claim dropped from the current picture stays here, so nothing is lost.
@@ -282,13 +282,13 @@ one, and it back-links through the JSON entry's `record` field. A decided record
 ````markdown
 # Knowledge Base
 
-Karpathy-style: sources are immutable, wiki is LLM-synthesized and append-only.
+Karpathy-style: sources are immutable, the wiki is LLM-written and kept current. Only `log.md` is append-only.
 
 ## Layers
 | Layer | Path | Rules |
 |-------|------|-------|
 | Annotated | `annotated/` | Immutable after annotation. Never modified. |
-| Wiki | `wiki/` | Append-only. Dated sections. Never rewrite. |
+| Wiki | `wiki/` | States what is true now. Old statements move to `History`, dated. |
 
 Read `annotated/_index.md` first to find sources without scanning the directory.
 
@@ -307,22 +307,15 @@ open_questions: [questions this raises]
 ```
 
 ## Wiki page format
-```markdown
-# [Concept]
+Use `_system/templates/wiki-page.md`. Pages live in `wiki/concepts/`, `wiki/market/` or `wiki/`.
 
-## Definition
-[Written at first creation — rarely changed]
-
-## Evidence & Connections
-### [YYYY-MM-DD]
-- Source: [[source-file]]
-- Connection: [why this relates]
-- Inference: [what this implies]
-```
-
-## Synthesis rule
-When connecting a new source to the wiki, ALWAYS append a new dated section.
-Never rewrite existing sections.
+## Update rule
+- One home per fact. Search the wiki before creating a page.
+- New evidence changes a statement: rewrite it under `What is true now`, then add the old one to `History` with the date it stopped being true.
+- New evidence agrees: add the citation. Do not add a second statement.
+- Two sources conflict and neither settles it: keep both, dated, and mark `Unclear`.
+- End each statement with its source: `([[source-file]], YYYY-MM-DD)`. Mark a guess `Inferred`. A wiki page is never the source for another page, because repeating a mistake would make it look like evidence.
+- An older page made of dated sections: move it to this format the next time you update it. Older sections go to `History`.
 ````
 
 ### `People/CLAUDE.md`

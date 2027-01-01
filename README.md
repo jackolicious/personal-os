@@ -150,7 +150,7 @@ Raw meeting transcripts run 5,000–15,000 tokens each. The three tiers solve co
 |------|----------|------------|------|
 | Sources | Transcripts, PDFs, raw URLs | 5k–15k each | Immutable after ingestion |
 | Summaries | Session summaries, source annotations | 300–800 each | Write-once, regeneratable |
-| Synthesis | Wiki, open-loops.json | 100–400 per entry | Append-only, never rewritten |
+| Synthesis | Wiki, open-loops.json | 100–400 per entry | Kept current, old wiki statements dated in `History`, loops archived and never deleted |
 | Profiles | `1on1s/[Name]/profile.md` | 1k–4k each | Current picture rewritten and cited, Evidence log append-only |
 
 Workflows load summaries and synthesis, not sources. If synthesis logic improves, any summary can be regenerated from its immutable source.

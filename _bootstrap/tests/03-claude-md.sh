@@ -49,7 +49,7 @@ check_present "wiki-query\.md.*before answering\|General or factual questions" \
   "rule: general questions route through wiki-query.md before answering"
 check_present "Open loops.*append only\|append only.*open loops\|Open loops: append only" \
   "rule: open loops append only"
-check_present "append dated sections" "rule: wiki pages append dated sections"
+check_present "Wiki pages state what is true now" "rule: wiki pages stay current"
 
 echo ""
 echo "-- Root CLAUDE.md: commands --"
@@ -107,11 +107,9 @@ check_present "processed_at" "knowledge: annotation metadata field processed_at"
 check_present "relevance:" "knowledge: annotation metadata field relevance"
 check_present "key_concepts" "knowledge: annotation metadata field key_concepts"
 check_present "connections:" "knowledge: annotation metadata field connections"
-check_present "append.*dated sections\|dated sections.*append\|append a new dated section" \
-  "knowledge: rule append dated sections"
-check_present "Never rewrite\|never rewrite\|Never rewrite existing" \
-  "knowledge: rule never rewrite"
-check_present "## Definition\|## Summary" "knowledge: wiki page format with Definition or Summary section"
+check_present "rewrite it under .What is true now." "knowledge: changed statements are rewritten"
+check_present "add the old one to .History." "knowledge: old statements move to History"
+check_present "never the source for another page" "knowledge: a wiki page is never a source"
 
 # ── 1on1s/CLAUDE.md ─────────────────────────────────────────────────────────
 
