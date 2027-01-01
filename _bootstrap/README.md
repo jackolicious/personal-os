@@ -30,7 +30,7 @@ You are finishing a Personal OS vault. `setup.sh` has already written its files.
    - `CLAUDE.md`: name, role, company, start date, and the Team table
    - `PILLARS.md`: one section per pillar. Draft the description and keywords from the pillar names and the rest of the answers, and tell the user you drafted them
    - `People/team.md`: one entry per direct report, in the entry format from `People/CLAUDE.md`. Leave `Last contact` and handles blank
-   - `profile/preferences/`: `briefing.md` (email, coaching tone), `writing-style.md`, `1on1.md`, `knowledge.md`, and the first section of `synthesis.md` (from Q5 and Q6)
+   - `profile/preferences/`: `briefing.md` (coaching tone), `writing-style.md`, `1on1.md`, `knowledge.md`, and the first section of `synthesis.md` (from Q5 and Q6)
    - `_system/data/memory-config.json`: the answer to Q8
    - `_system/data/synthesis-log.json`: set `start_date` to today
    - Replace any `[DATE]` left in the files you touched with today's date

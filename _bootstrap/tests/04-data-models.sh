@@ -31,44 +31,6 @@ check_count_gte() {
 echo "=== 04-data-models ==="
 echo ""
 
-# ---------------------------------------------------------------------------
-# open-loops.json
-# ---------------------------------------------------------------------------
-echo "-- open-loops.json schema --"
-
-check_present "$FILE" 'open-loops\.json'          "open-loops.json file referenced"
-check_present "$FILE" '"schema_version": 2'        "open-loops: schema_version is 2"
-check_present "$FILE" '"loops"'                    "open-loops: loops array defined"
-
-check_present "$FILE" '"id"'                       "open-loops: id field defined"
-check_present "$FILE" '"title"'                    "open-loops: title field defined"
-check_present "$FILE" '"canonical_id"'             "open-loops: canonical_id field defined"
-check_present "$FILE" '"owner"'                    "open-loops: owner field defined"
-check_present "$FILE" '"context_person"'           "open-loops: context_person field defined"
-check_present "$FILE" '"context_meeting"'          "open-loops: context_meeting field defined"
-check_present "$FILE" '"project"'                  "open-loops: project field defined"
-check_present "$FILE" '"pillar"'                   "open-loops: pillar field defined"
-check_present "$FILE" '"requires_focus"'           "open-loops: requires_focus field defined"
-check_present "$FILE" '"priority"'                 "open-loops: priority field defined"
-check_present "$FILE" '"status"'                   "open-loops: status field defined"
-check_present "$FILE" '"opened_date"'              "open-loops: opened_date field defined"
-check_present "$FILE" '"due_date"'                 "open-loops: due_date field defined"
-check_present "$FILE" '"closed_date"'              "open-loops: closed_date field defined"
-check_present "$FILE" '"closed_in"'                "open-loops: closed_in field defined"
-check_present "$FILE" '"notes"'                    "open-loops: notes field defined"
-check_present "$FILE" '"source_files"'             "open-loops: source_files field defined"
-
-check_present "$FILE" 'critical'                   "open-loops: priority value 'critical' defined"
-check_present "$FILE" 'high'                       "open-loops: priority value 'high' defined"
-check_present "$FILE" 'medium'                     "open-loops: priority value 'medium' defined"
-check_present "$FILE" 'low'                        "open-loops: priority value 'low' defined"
-
-check_present "$FILE" '"open'                      "open-loops: status value 'open' defined"
-check_present "$FILE" 'in-progress'                "open-loops: status value 'in-progress' defined"
-check_present "$FILE" 'blocked'                    "open-loops: status value 'blocked' defined"
-check_present "$FILE" 'archived'                   "open-loops: status value 'archived' defined"
-check_present "$FILE" 'merged'                     "open-loops: status value 'merged' defined"
-
 echo ""
 
 # ---------------------------------------------------------------------------
@@ -131,7 +93,6 @@ check_present "$FILE" '"processed_at"'             "synthesis-log: per-file proc
 check_present "$FILE" '"processing_type"'          "synthesis-log: per-file processing_type field defined"
 check_present "$FILE" '"output_files"'             "synthesis-log: per-file output_files field defined"
 check_present "$FILE" '"wiki_connections_made"'    "synthesis-log: per-file wiki_connections_made field defined"
-check_present "$FILE" '"open_loops_created"'       "synthesis-log: per-file open_loops_created field defined"
 check_present "$FILE" '"career_evidence_created"'  "synthesis-log: per-file career_evidence_created field defined"
 check_present "$FILE" '"annotation_version"'       "synthesis-log: per-file annotation_version field defined"
 
@@ -151,7 +112,6 @@ check_present "$FILE" '1on1s/_index\.md'           "1on1s/_index.md referenced"
 check_present "$FILE" 'Name'                        "1on1s/_index.md: Name column defined"
 check_present "$FILE" 'Last session'                "1on1s/_index.md: Last session column defined"
 check_present "$FILE" 'Sessions'                    "1on1s/_index.md: Sessions column defined"
-check_present "$FILE" 'Open loops'                  "1on1s/_index.md: Open loops column defined"
 check_present "$FILE" 'Last contact'                "1on1s/_index.md: Last contact column defined"
 
 check_present "$FILE" 'Knowledge/wiki/_index\.md'  "Knowledge/wiki/_index.md referenced"

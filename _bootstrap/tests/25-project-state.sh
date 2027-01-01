@@ -17,9 +17,9 @@ def part(text, start, end):
     return text.split(start, 1)[1].split(end, 1)[0] if start in text else ""
 rules = part(p3, "### `Projects/CLAUDE.md`", "### `Decisions/CLAUDE.md`")
 night = part(p6, "### `_system/workflows/nightly-synthesis.md`", "### `_system/workflows/career-evidence.md`")
-meetings = part(night, "### Step 4.5", "### Step 5.0")
+meetings = part(night, "### Step 4.5", "### Step 5: Tasks")
 chats = part(night, "### Step 12", "### What counts")
-briefing = part(p6, "### `_system/workflows/daily-briefing.md`", "2. **Open loops triage**")
+briefing = part(p6, "### `_system/workflows/daily-briefing.md`", "2. **Tasks**")
 for s in ("## Where it stands", "## Next", "## Decisions", "## History", "**Outcome:**"):
     check(s in rules, f"a project page has {s}")
 for name, step in (("meetings", meetings), ("conversations", chats)):

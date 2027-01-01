@@ -9,10 +9,10 @@ Maya Torres is made up. This is what Personal OS wrote for her on a trial run, s
 ### Today's focus
 Get the second clinic lease signed without rushing the build-out.
 
-### Open loops requiring action
+### Tasks needing action
 
 **Overdue**
-- **Approve temp hire for January**, due 2026-12-31, 1 day overdue. Your own notes say you already approved this temp hire on 12-31. This is probably just an unclosed record. Confirm and close it, don't let a done task sit open.
+- **Approve temp hire for January**, due 2026-12-31, 1 day overdue. Your own notes say you already approved this temp hire on 12-31. Probably done already. Check the box.
 
 **Due this week**
 - **Sign Riverside lease**, due 2027-01-08. This is the thing your own focus line names. Sign it.
@@ -23,7 +23,7 @@ Get the second clinic lease signed without rushing the build-out.
 - **Second clinic scheduler role definition** (for Ines Okafor), due 2027-01-15, flagged as needing focus time. Ines is waiting on this to know if her growth ask goes anywhere.
 
 ### Relationship health
-- Devon Park (direct report): no last-contact date ever logged. Devon also owns a loop due in 6 days.
+- Devon Park (direct report): no last-contact date ever logged. Devon also has a task due in 6 days.
 - Ines Okafor: last contact 2026-12-31, current.
 
 ### Pattern emerging

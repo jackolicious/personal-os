@@ -48,7 +48,6 @@ check_present "$FILE" "personal-os-cascade"            "defines personal-os-casc
 check_present "$FILE" "personal-os-1on1-prep"          "defines personal-os-1on1-prep"
 check_present "$FILE" "personal-os-ingest-url"         "defines personal-os-ingest-url"
 check_present "$FILE" "personal-os-nightly"            "defines personal-os-nightly"
-check_present "$FILE" "personal-os-open-loops"         "defines personal-os-open-loops"
 check_present "$FILE" "personal-os-new-1on1"           "defines personal-os-new-1on1"
 check_present "$FILE" "personal-os-new-interview-role" "defines personal-os-new-interview-role"
 check_present "$FILE" "personal-os-interview-prep"     "defines personal-os-interview-prep"
@@ -96,20 +95,10 @@ check_present "$FILE" "_system/workflows/nightly-synthesis\.md" "nightly referen
 
 echo ""
 
-# --- personal-os-open-loops content ---
-
-check_present "$FILE" "_system/data/open-loops\.json"         "open-loops reads _system/data/open-loops.json"
-check_present "$FILE" "overdue"                               "open-loops sort order mentions overdue"
-check_present "$FILE" "critical"                              "open-loops sort order mentions critical"
-check_present "$FILE" "high"                                  "open-loops sort order mentions high"
-
-echo ""
-
 # --- personal-os-new-1on1 content ---
 
 check_present "$FILE" "1on1s/\[Name\]/CLAUDE\.md\|CLAUDE\.md"  "new-1on1 creates CLAUDE.md"
 check_present "$FILE" "profile\.md"                           "new-1on1 creates profile.md"
-check_present "$FILE" "open-loops\.md"                        "new-1on1 creates open-loops.md"
 check_present "$FILE" "sessions/"                             "new-1on1 creates sessions/ directory"
 check_present "$FILE" "ready-note\.md"                        "new-1on1 creates ready-note.md"
 check_present "$FILE" "People/team\.md\|People/stakeholders\.md" "new-1on1 updates People/team.md or People/stakeholders.md"

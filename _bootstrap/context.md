@@ -8,7 +8,7 @@ It is their memory layer in plain markdown, with chief-of-staff tools on top. An
 Primary use cases:
 - Process meeting transcripts (Granola / Fireflies / Zoom MCP / Otter to Inbox/transcripts/)
 - Convert PDFs to annotated Markdown via markitdown
-- Track open loops per person and per project — reviewed daily
+- Keep one task list, reviewed daily, that any app or AI can edit
 - Generate a daily briefing with coaching recommendations
 - Run weekly Cascade updates (down, lateral, up) using elicitation
 - Keep the state of each project current from meetings and Claude sessions
@@ -33,7 +33,7 @@ abstraction and token cost:
 |------|----------|-----------------|------|
 | **Sources** | Transcripts, PDFs, raw URLs | 5k–15k each | Immutable after ingestion |
 | **Summaries** | 1on1 session summaries, source annotations | 300–800 each | Write-once, regeneratable |
-| **Synthesis** | Wiki pages, profiles, briefings, open-loops.json | 100–400 per entry | Kept current, old wiki statements dated in `History`, loops archived and never deleted |
+| **Synthesis** | Wiki pages, profiles, briefings, TASKS.md | 100–400 per entry | Kept current, old wiki statements dated in `History`, finished tasks filed and never deleted |
 
 **Context efficiency**: Workflows load summaries and synthesis — not sources.
 A `/personal-os-1on1-prep` that reads 3 summaries uses ~2k tokens, not 45k.

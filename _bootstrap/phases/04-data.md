@@ -9,30 +9,6 @@ _Depends on: Phase 1 (directories must exist)_
 Workflows write these. Each entry uses the format below, with every field present and `null` where
 the source does not say.
 
-## open-loops.json
-```json
-{
-  "id": "loop-001",
-  "title": "string — the commitment or open question",
-  "slug": "string | null — URL-safe acknowledgment identifier, auto-generated on creation (e.g. 'prep-q3-roadmap'); null for entries created before this feature",
-  "canonical_id": "string | null — null for canonical entries; loop ID of parent for merged duplicates",
-  "owner": "string — who owns resolution",
-  "context_person": "string | null",
-  "context_meeting": "string | null",
-  "project": "string | null",
-  "pillar": "string | null — matches a pillar name from PILLARS.md; auto-tagged by nightly synthesis",
-  "requires_focus": "boolean — true if resolving this loop requires uninterrupted deep work (no external dependency)",
-  "priority": "critical | high | medium | low",
-  "status": "open | in-progress | blocked | archived | merged",
-  "opened_date": "YYYY-MM-DD",
-  "due_date": "YYYY-MM-DD | null",
-  "closed_date": "YYYY-MM-DD | null",
-  "closed_in": "string | null — path of the file that triggered the close",
-  "notes": "string — append-only updates separated by | date |",
-  "source_files": ["path to originating note"]
-}
-```
-
 ## decisions.json
 ```json
 {
@@ -76,45 +52,11 @@ One entry per file in `processed_files`, keyed by its path in the vault.
   "processing_type": "annotation | summary | synthesis | connection | profile-synthesis",
   "output_files": ["paths of files created/updated"],
   "wiki_connections_made": ["wiki page paths updated"],
-  "open_loops_created": ["loop IDs created"],
   "career_evidence_created": ["ev-IDs created from this file"],
   "annotation_version": 1
 }
 ```
 ````
-
-### `_system/data/open-loops.json`
-
-```json
-{
-  "schema_version": 2,
-  "loops": []
-}
-```
-
-Schema for each loop entry:
-```json
-{
-  "id": "loop-001",
-  "title": "string — the commitment or open question",
-  "slug": "string | null — URL-safe acknowledgment identifier, auto-generated on creation (e.g. 'prep-q3-roadmap'); null for entries created before this feature",
-  "canonical_id": "string | null — null for canonical entries; loop ID of parent for merged duplicates",
-  "owner": "string — who owns resolution",
-  "context_person": "string | null",
-  "context_meeting": "string | null",
-  "project": "string | null",
-  "pillar": "string | null — matches a pillar name from PILLARS.md; auto-tagged by nightly synthesis",
-  "requires_focus": "boolean — true if resolving this loop requires uninterrupted deep work (no external dependency)",
-  "priority": "critical | high | medium | low",
-  "status": "open | in-progress | blocked | archived | merged",
-  "opened_date": "YYYY-MM-DD",
-  "due_date": "YYYY-MM-DD | null",
-  "closed_date": "YYYY-MM-DD | null",
-  "closed_in": "string | null — path of the file that triggered the close",
-  "notes": "string — append-only updates separated by | date |",
-  "source_files": ["path to originating note"]
-}
-```
 
 ### `_system/data/decisions.json`
 
@@ -222,7 +164,6 @@ Schema for each `processed_files` entry (key = relative file path):
   "processing_type": "annotation | summary | synthesis | connection | profile-synthesis",
   "output_files": ["paths of files created/updated"],
   "wiki_connections_made": ["wiki page paths updated"],
-  "open_loops_created": ["loop IDs created"],
   "career_evidence_created": ["ev-IDs created from this file"],
   "annotation_version": 1
 }
@@ -243,8 +184,8 @@ Nightly synthesis updates these after processing each file (see Step 7).
 
 **`1on1s/_index.md`** — one row per person:
 ```markdown
-| Name | Last session | Sessions | Open loops | Last contact | Folder |
-|------|-------------|----------|------------|--------------|--------|
+| Name | Last session | Sessions | Last contact | Folder |
+|------|-------------|----------|--------------|--------|
 ```
 
 **`1on1s/[Name]/sessions/_index.md`** — one row per session:

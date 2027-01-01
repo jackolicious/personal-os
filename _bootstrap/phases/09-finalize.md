@@ -56,12 +56,7 @@ After scaffold is built, confirm each item before first use.
 
 **`PILLARS.md`:**
 - [ ] Confirm pillars were pre-filled from interview Q7
-- [ ] Add keywords for each pillar (used for auto-tagging loops)
-
-**Gmail access (optional — for acknowledgment loop):**
-- [ ] Connect Gmail via any supported mechanism (MCP, Google CLI, or equivalent) — the acknowledgment scan works with any method that can search and label mail
-- [ ] Confirm `profile/preferences/briefing.md` has `user_email:` filled in (pre-filled from interview Q0 if answered)
-- [ ] Test: run `/personal-os-daily-briefing` and confirm the scan either closes matched loops or reports gracefully when no EXO_DONE emails exist — if Gmail is not connected, it skips silently
+- [ ] Add keywords for each pillar (they show which pillar a task or source belongs to)
 
 **Calendar integration (optional):**
 - [ ] If using Google Calendar: confirm Google Calendar MCP is connected in Claude Code
@@ -75,7 +70,6 @@ After scaffold is built, confirm each item before first use.
 **`profile/preferences/`:**
 - [ ] All 5 modules pre-filled by Phase 0 interview — verify each file has real content, not placeholders
 - [ ] Set start_date in `_system/data/synthesis-log.json` preference_tuning section to today
-- [ ] Confirm `profile/preferences/briefing.md` has `user_email:` filled in (used for acknowledgment loop mailto links)
 
 ### First week rituals
 
@@ -100,7 +94,7 @@ After completing all phases, run these checks:
 
 1. `find . -name "CLAUDE.md" | sort` — should show 12 CLAUDE.md files
 2. `cat _system/data/synthesis-log.json` — should be valid JSON with empty processed_files
-3. `cat _system/data/open-loops.json` — should be valid JSON with empty loops array
+3. `python3 _system/scripts/tasks.py check` prints `ok`, and `TASKS.md` has the sections Mine, Waiting on others and Suggested
 4. `ls .claude/commands/` — should show 20 command files (including personal-os-brief.md, personal-os-decide.md, and personal-os-forget.md)
 5. `ls _system/workflows/` — should show 20 workflow files and a CLAUDE.md (including brief.md and decision-record.md)
 6. `ls profile/preferences/` — should show 8 files: synthesis.md, communication.md, briefing.md, writing-style.md, decisions.md, 1on1.md, knowledge.md, calendar.md
@@ -155,7 +149,7 @@ abstraction and token cost:
 |------|----------|-----------------|------|
 | **Sources** | Transcripts, PDFs, raw URLs | 5k–15k each | Immutable after ingestion |
 | **Summaries** | 1on1 session summaries, source annotations | 300–800 each | Write-once, regeneratable |
-| **Synthesis** | Wiki pages, briefings, open-loops.json | 100–400 per entry | Kept current, old wiki statements dated in `History`, loops archived and never deleted |
+| **Synthesis** | Wiki pages, briefings, TASKS.md | 100–400 per entry | Kept current, old wiki statements dated in `History`, finished tasks filed and never deleted |
 | **Profiles** | `1on1s/[Name]/profile.md` | 1k–4k each | Current picture rewritten and cited, Evidence log append-only (see `1on1s/CLAUDE.md`) |
 
 **Context efficiency**: Workflows load summaries and synthesis only — not sources.

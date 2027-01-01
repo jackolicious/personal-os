@@ -62,6 +62,29 @@ Last Updated: [DATE]
 ## Last Daily Briefing: [DATE]
 ```
 
+### `TASKS.md`
+
+```markdown
+---
+suggested_days: 14
+---
+# Tasks
+
+The one list of what still has to be done. Check a box to finish something. Edit it in any app.
+
+Each task is one line, then anything useful from `due:2027-01-15`, `!high`, `!focus` (needs quiet time) and a `[[link]]` to the page with the details. When someone else owes it, start with their name.
+
+Rename, reorder or add sections as you like. New tasks go to the first one. Keep `Suggested`: your AI puts its guesses there, and they drop off after `suggested_days`.
+
+## Mine
+
+## Waiting on others
+
+## Suggested
+```
+
+---
+
 ### `BACKLOG.md`
 
 ```markdown
@@ -88,7 +111,7 @@ Update when the role fundamentally changes — not quarterly.
 
 ## [Pillar 1 Name]
 **Description:** [What this covers]
-**Keywords:** [comma-separated terms workflows use to auto-tag loops]
+**Keywords:** [comma-separated terms that show a task or source belongs to this pillar]
 
 ## [Pillar 2 Name]
 **Description:** [What this covers]

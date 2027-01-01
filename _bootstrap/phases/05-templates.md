@@ -30,12 +30,6 @@ Claude fills these in from `_bootstrap/interview-answers.md`.
 # Daily Briefing Preferences
 **Last Updated:** [DATE]
 
-## Open loop display order
-Overdue → due this week → high priority → everything else
-
-## Acknowledgment
-user_email: [Email from interview-answers.md — Identity > Email]
-
 ## Coaching tone
 [From interview Q4 — e.g., "direct and blunt — tell me what I'm missing"]
 
@@ -44,12 +38,11 @@ Concise and scannable — I read this in under 3 minutes
 
 ## What to always include
 - Anyone not contacted in >14 days (direct reports) or >21 days (stakeholders)
-- Any loop open >14 days without a status update
+- Any task open more than 14 days with no due date
 - Cross-cutting themes from recent 1on1s
 
 ## Commitment load thresholds
-Warn if critical open loops ≥ 3
-Warn if high + critical open loops ≥ 8
+Warn if overdue + `!high` tasks ≥ 8
 (Adjust to match your actual load capacity)
 ```
 
@@ -318,11 +311,11 @@ processed_at: {{PROCESSED_DATE}}
 ## Decisions made
 -
 
-## Open loops opened
-<!-- Also add to _system/data/open-loops.json with priority -->
+## Commitments
+<!-- What each person said they would do. Track them in TASKS.md, by _system/workflows/tasks.md -->
 -
 
-## Open loops closed
+## Settled from before
 -
 
 ## Themes (add to profile.md if new)
@@ -351,16 +344,13 @@ processed_at: {{PROCESSED_DATE}}
 -
 
 ## Action items
-<!-- Also add to Meetings/action-items.md and _system/data/open-loops.json -->
-| Action | Owner | Due | Priority |
-|--------|-------|-----|----------|
-| | | | |
+<!-- Track them in TASKS.md, by _system/workflows/tasks.md -->
+| Action | Owner | Due |
+|--------|-------|-----|
+| | | |
 
 ## Context captured
 [Background, constraints, things said that aren't in the action items]
-
-## Open loops opened
--
 
 ## Follow-up needed
 -
@@ -436,11 +426,9 @@ audience: {{AUDIENCE}}
 # Ready Note — {{NAME}}
 _Last rebuilt: {{DATETIME}}_
 
-## Priority Open Loops
-<!-- context_person = {{NAME}}, sorted: overdue → critical → high — top 3–5 -->
-| Loop | Owner | Due | Days Open |
-|------|-------|-----|-----------|
-| | | | |
+## Open tasks
+<!-- The first 5 lines of: python3 _system/scripts/tasks.py list {{NAME}} -->
+-
 
 ## Last Session Highlights
 _{{LAST_SESSION_DATE}} — {{LAST_SESSION_TOPIC}}_
@@ -452,12 +440,6 @@ _{{LAST_SESSION_DATE}} — {{LAST_SESSION_TOPIC}}_
 <!-- MANUAL — append new notes above this line; last 15–30 lines preserved on rebuild -->
 
 <!-- END MANUAL -->
-
-## Recent Action Items
-<!-- Open action items from last 2 sessions -->
-| Action | Owner | Due |
-|--------|-------|-----|
-| | | |
 
 ## Session History (last 5)
 | Date | Key Topic | One-liner |
@@ -480,9 +462,8 @@ _{{LAST_SESSION_DATE}} — {{LAST_SESSION_TOPIC}}_
 ## Themes (updated as sessions accumulate)
 -
 
-## Open loops summary
-See `open-loops.md` for full list.
-Active count: 0
+## Open tasks
+Run `python3 _system/scripts/tasks.py list [NAME]`.
 
 ## Session index
 | Date | Key topic | Summary link |

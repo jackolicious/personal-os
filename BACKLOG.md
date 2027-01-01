@@ -6,12 +6,12 @@ _Development backlog for the bootstrap project. Last updated: 2026-05-20_
 - Graceful degradation: each workflow has a fallback mode that works without any integration
 - Auto-resolve policy: follow clawchief resolution model — auto-resolve low-risk operational tasks, draft-and-ask for judgment calls, escalate-without-acting when authority is unclear
 - Integration setup is the user's responsibility (MCP, API, CLI, etc.)
-- Drop-zone model is intentional: no auto-ingestion of communications. The acknowledgment loop closes loops; it does not open them.
+- Drop-zone model is intentional: no auto-ingestion of communications. It reads only what you put in the vault or chose to share.
 
 ## Active sprint
 
-### P. Acknowledgment loop [DONE — 2026-05-20]
-EXO_DONE mailto mechanism. Tapping a link on mobile sends a self-email; Step 0 of the daily briefing scans Gmail for matches and closes the loop in open-loops.json. Auto-archives signal emails. Gracefully skips if Gmail is unavailable.
+### P. Acknowledgment loop [REPLACED 2027-01-01]
+Closing a task by emailing yourself needed Gmail access and a second data file. `TASKS.md` replaced both: check the box.
 
 ### A. Proactive meeting prep [IN PROGRESS — brainstorming]
 Extend 1on1 prep to all calendar meetings. Proactive trigger (before meetings start or in daily briefing). Connection-agnostic calendar scanning with graceful degradation.
@@ -41,7 +41,7 @@ already there when they were not.
 On ingestion of customer call transcripts, extract jobs-to-be-done, pain points, and feature signals and append to `Knowledge/customer-signals.md`. Quarterly rollup surfaces top themes for roadmap prioritization. Makes the three-tier compounding work for customer intel, not just internal 1:1s.
 
 ### N. Executive Narrative Draft
-Auto-draft the weekly CEO/board update from existing system state: OKR progress, recent decision log entries, open loops. Produces a structured artifact (progress / decisions / blockers / asks) that gets edited rather than written from scratch. Different from ghostwriter — this is structured executive reporting with a fixed schema.
+Auto-draft the weekly CEO/board update from existing system state: OKR progress, recent decision log entries, tasks. Produces a structured artifact (progress / decisions / blockers / asks) that gets edited rather than written from scratch. Different from ghostwriter — this is structured executive reporting with a fixed schema.
 
 ### O. OKR Pulse Briefing
 Weekly synthesis that reads OKR state and surfaces a portfolio-level narrative: what's red/amber, one-sentence "why" per key result, and pre-drafted talking points for the exec sync. Output: ~200-word narrative ready to paste into the weekly update. Goes beyond the team-health performance tracker (item G) to cover the full product portfolio.
@@ -59,7 +59,7 @@ Prompted reqs → PoC → spec → prototype → product. Modeled on Rachel Wola
 Research and synthesis skill. Track competitor moves, surface insights into wiki.
 
 ### G. Performance tracker
-Team health and performance signals. Integrates with 1on1 data, open loops, career evidence.
+Team health and performance signals. Integrates with 1on1 data, tasks, career evidence.
 
 ### H. Executive 1:1 prep
 Specialized prep for C-suite 1:1s (CEO, CFO, etc.) — different framing than DR 1on1s.

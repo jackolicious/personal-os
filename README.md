@@ -21,6 +21,8 @@ The files are yours. Read them in any editor, search them, back them up, and tak
 
 **Projects you can pick up cold.** Each project page holds the outcome, where it stands, what is next and what was decided. Meetings and Claude sessions update it, so a new session starts where the last one stopped.
 
+**One task list.** `TASKS.md` is plain checkboxes, so you can edit it in any app. Commitments from meetings and Claude sessions land there, and guesses wait under Suggested until you take them or they expire.
+
 **Corrections that stick.** When you correct your AI, it proposes a fix to the setting or workflow that caused the mistake, and waits for your yes.
 
 ## What you can ask for
@@ -31,7 +33,7 @@ The files are yours. Read them in any editor, search them, back them up, and tak
 | `/personal-os-1on1-prep [name]` | Open commitments, recent sessions, and a question you have not asked yet |
 | `/personal-os-meeting-prep` | A prep page for each of today's meetings |
 | `/personal-os-week-ahead` | The next seven days, with prep and focus time |
-| `/personal-os-open-loops [filter]` | Commitments by person, project, priority or age |
+| `/personal-os-tasks [filter]` | Your one task list: yours, what others owe you, and suggestions |
 | `/personal-os-query [question]` | An answer from your own files, with sources |
 | `/personal-os-decide [title]` | A decision record with one approver and the reason |
 | `/personal-os-brief [topic]` | A written brief, checked before you send it |
