@@ -98,6 +98,8 @@ check(re.findall(r"12-\d\d", (home / "q").read_text()) == ["12-17", "12-30", "12
 notes = (vault / "_system/workflows/meeting-notes.md").read_text()
 check("YYYY-MM-DD-raw.md" in notes and "Never overwrite a raw copy" in notes, "two 1on1s with one person keep both transcripts")
 check('"owner"' in (vault / "_system/data/CLAUDE.md").read_text() and "_system/data/CLAUDE.md" in notes, "the entry formats are installed where workflows can read them")
+torn = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"^(<{7} |={7}$|>{7} )", p.read_text(errors="replace"), re.M)]
+check(not torn, f"no installed file holds a merge conflict {torn or ''}")
 named = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"\bJack\b", p.read_text(errors="replace"))]
 check(not named, f"nothing installed names the framework's author {named or ''}")
 mine = home / "mine"; mine.mkdir(); (mine / "GOALS.md").write_text("my goals")

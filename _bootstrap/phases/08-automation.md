@@ -1339,10 +1339,14 @@ Per-file extraction (Steps 1-3) is already complete for tonight. Stop." || true
       if with_timeout "$PASS_TIMEOUT" claude --model claude-sonnet-5 --print --no-session-persistence \
         "$(cat "$VAULT_DIR/.claude/commands/personal-os-daily-briefing.md")
 
-This is the overnight run. Nobody can answer, so ask nothing. Output only the briefing." \
+This is the overnight run. Nobody can answer, so ask nothing. Start with the title and end with the last section. Add no comments of your own before or after." \
         > "$BRIEF_FILE.partial" 2>> "$LOG"; then
         # Write the real path only on success, so a timeout leaves no half-written briefing
         # that the `[ ! -f ]` guard above would then treat as today's finished work.
+        # Drop anything said before the title.
+        if grep '^# ' "$BRIEF_FILE.partial" >/dev/null; then
+          sed -n '/^# /,$p' "$BRIEF_FILE.partial" > "$BRIEF_FILE.clean" && mv "$BRIEF_FILE.clean" "$BRIEF_FILE.partial"
+        fi
         mv "$BRIEF_FILE.partial" "$BRIEF_FILE"
         bash "$VAULT_DIR/_system/scripts/notify-enqueue.sh" --now \
           --id "briefing-$TODAY" --title "Daily briefing ready" \
