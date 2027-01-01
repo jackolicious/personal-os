@@ -1311,6 +1311,7 @@ The system does not write anything without explicit user confirmation.
    - Connections between concepts, people, or projects not captured anywhere else
    - Open questions surfaced that belong in a wiki page's "Open questions" section
    - Strategic framing or reasoning that should be traceable later
+   - Corrections: something you got wrong, or a workflow, command, skill or script that caused trouble
    
    **Exclude:** action items (those go to open-loops.json), routine task outputs (already in summaries), things already in a session summary file, ephemeral context that won't matter next month.
 
@@ -1321,6 +1322,16 @@ The system does not write anything without explicit user confirmation.
         Content: [one paragraph — the insight, in plain language, past tense]
         Type: synthesis | pattern | connection | open-question
    ```
+   **Send a correction to its cause, not the wiki.** Use the first that fits:
+   1. A setting, hook or check that makes the mistake impossible
+   2. An edit to the workflow, command or skill that caused it
+   3. A wiki note, when neither fits
+   For 1 and 2, propose this instead:
+   ```
+   [N]. Fix: [path of the setting, script, workflow or skill]
+        Change: [the exact edit]
+        Why: [what went wrong, and why it would happen again]
+   ```
    If nothing from this session meets the bar, say: "Nothing from this session meets the bar for wiki filing." Do not manufacture insights.
 
 3. **Wait for user confirmation**
@@ -1328,6 +1339,7 @@ The system does not write anything without explicit user confirmation.
    Do NOT write anything until the user explicitly approves.
 
 4. **Write each approved item**
+   For a fix: make the edit, show that it works, and skip a to d. If it can't be done now, add it under `## Open` in `BACKLOG.md` as `- [DATE] fix: [path] | [change] | [why]`.
    a. If page exists: append dated section, update `last_updated:` in frontmatter, increment `sources:` count by 1
    b. If page doesn't exist: create from `_system/templates/wiki-page.md`, use the insight as `Summary:` and as the first dated section below the divider
    c. Update `Knowledge/wiki/_index.md`: add row if new page (`| [page.md] | [concepts] | 1 | [DATE] |`), update Last updated column if existing page
@@ -1335,7 +1347,7 @@ The system does not write anything without explicit user confirmation.
       `## [DATE] remember | [page.md] — [one-line description of what was filed]`
 
 5. **Confirm**
-   Report: "Filed [N] insight(s) to: [page1.md, page2.md]. Logged in wiki/log.md."
+   List each fix made or added to `BACKLOG.md`. For wiki items, report: "Filed [N] insight(s) to: [page1.md, page2.md]. Logged in wiki/log.md."
 ```
 
 ### `_system/workflows/meeting-prep.md`
