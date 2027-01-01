@@ -120,7 +120,7 @@ Schema for each `processed_files` entry (key = relative file path):
   "processed_at": "ISO timestamp",
   "processing_type": "annotation | summary | synthesis | connection | profile-synthesis",
   "output_files": ["paths of files created/updated"],
-  "wiki_connections_made": ["wiki page paths appended to"],
+  "wiki_connections_made": ["wiki page paths updated"],
   "open_loops_created": ["loop IDs created"],
   "career_evidence_created": ["ev-IDs created from this file"],
   "annotation_version": 1

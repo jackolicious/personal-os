@@ -149,9 +149,9 @@ check_present "$FILE" "^aliases:"                    "wiki-page.md frontmatter: 
 check_present "$FILE" "^sources:"                    "wiki-page.md frontmatter: sources:"
 check_present "$FILE" "^last_updated:"               "wiki-page.md frontmatter: last_updated:"
 check_present "$FILE" "\*\*Summary:\*\*"             "wiki-page.md section: **Summary:**"
-check_present "$FILE" "\*\*Key points:\*\*"          "wiki-page.md section: **Key points:**"
-check_present "$FILE" "\*\*Related:\*\*"             "wiki-page.md section: **Related:**"
-check_present "$FILE" "\*\*Open questions:\*\*"      "wiki-page.md section: **Open questions:**"
+check_present "$FILE" "^## What is true now"          "wiki-page.md section: What is true now"
+check_present "$FILE" "^## Related"                   "wiki-page.md section: Related"
+check_present "$FILE" "^## History"                   "wiki-page.md section: History"
 check_present "$FILE" "nightly synthesis"            "wiki-page.md nightly synthesis comment marker present"
 echo ""
 

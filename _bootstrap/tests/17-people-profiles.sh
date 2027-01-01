@@ -140,7 +140,7 @@ else
     FX="$T/vault"
     mk() { mkdir -p "$FX/1on1s/$1"; cat > "$FX/1on1s/$1/profile.md"; }
     run() { python3 "$T/lint.py" --vault "$FX" 2>&1 || true; }
-    expect() { if run | grep -qE -- "$2"; then ok "linter catches: $1"; else bad "linter missed: $1"; fi; }
+    expect() { if run | grep -E -- "$2" >/dev/null; then ok "linter catches: $1"; else bad "linter missed: $1"; fi; }
 
     mk Good <<'EOF'
 # Good: Profile
@@ -195,7 +195,7 @@ EOF
     expect "forgotten topic re-derived into a summary" "_forget F-001: term 'retreat incident' reappeared"
     expect "forgotten person's profile re-derived" '_forget F-002: profile re-derived for forgotten person Gone'
     expect "forgotten person left in the roster" '_forget F-002: Gone still in team.md'
-    if run | grep -q 'F-000'; then bad "linter enforces Lifted entries"; else ok "linter ignores Lifted entries"; fi
+    if run | grep 'F-000' >/dev/null; then bad "linter enforces Lifted entries"; else ok "linter ignores Lifted entries"; fi
     rc=0; python3 "$T/lint.py" --vault "$FX" >/dev/null 2>&1 || rc=$?
     [ "$rc" = "1" ] && ok "linter exits 1 on violations" || bad "linter exit code on violations was $rc"
   fi

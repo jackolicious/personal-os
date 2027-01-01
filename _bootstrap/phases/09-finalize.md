@@ -130,6 +130,7 @@ After validation passes, ask the user:
 ---
 source_type: design-document
 ingested: [TODAY]
+last_updated: [TODAY]
 ---
 
 # Personal OS — System Design
@@ -139,7 +140,7 @@ _Design rationale for the Personal OS. For your personal context, see CLAUDE.md.
 ## Design constraints
 
 - Bootstrappable from any machine (self-contained, no external dependencies at setup)
-- Non-destructive: sources are sacred, synthesis is append-only
+- Non-destructive: sources are sacred, the wiki stays current and keeps what it used to say under `History`
 - Context-efficient: CLAUDE.md files are lean doc-indexes, not instruction manuals
 - Incremental: nightly synthesis processes only the delta, never reruns everything
 - Index-first: every directory has an `_index.md`; workflows read the index, then targeted files — never full directory scans
@@ -155,7 +156,7 @@ abstraction and token cost:
 |------|----------|-----------------|------|
 | **Sources** | Transcripts, PDFs, raw URLs | 5k–15k each | Immutable after ingestion |
 | **Summaries** | 1on1 session summaries, source annotations | 300–800 each | Write-once, regeneratable |
-| **Synthesis** | Wiki pages, briefings, open-loops.json | 100–400 per entry | Append-only, never rewritten |
+| **Synthesis** | Wiki pages, briefings, open-loops.json | 100–400 per entry | Kept current, old wiki statements dated in `History`, loops archived and never deleted |
 | **Profiles** | `1on1s/[Name]/profile.md` | 1k–4k each | Current picture rewritten and cited, Evidence log append-only (see `1on1s/CLAUDE.md`) |
 
 **Context efficiency**: Workflows load summaries and synthesis only — not sources.

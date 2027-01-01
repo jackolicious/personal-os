@@ -17,7 +17,7 @@ Primary use cases:
 
 Design constraints:
 - Bootstrappable from any machine (self-contained, no external dependencies at setup)
-- Non-destructive: sources are sacred, synthesis is append-only
+- Non-destructive: sources are sacred, the wiki stays current and keeps what it used to say under `History`
 - Context-efficient: CLAUDE.md files are lean doc-indexes, not instruction manuals
 - Incremental: nightly synthesis processes only the delta, never reruns everything
 - Index-first: every directory has an `_index.md`; workflows read the index, then targeted files — never full directory scans
@@ -33,7 +33,7 @@ abstraction and token cost:
 |------|----------|-----------------|------|
 | **Sources** | Transcripts, PDFs, raw URLs | 5k–15k each | Immutable after ingestion |
 | **Summaries** | 1on1 session summaries, source annotations | 300–800 each | Write-once, regeneratable |
-| **Synthesis** | Wiki pages, profiles, briefings, open-loops.json | 100–400 per entry | Append-only, never rewritten |
+| **Synthesis** | Wiki pages, profiles, briefings, open-loops.json | 100–400 per entry | Kept current, old wiki statements dated in `History`, loops archived and never deleted |
 
 **Context efficiency**: Workflows load summaries and synthesis — not sources.
 A `/personal-os-1on1-prep` that reads 3 summaries uses ~2k tokens, not 45k.

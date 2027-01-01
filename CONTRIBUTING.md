@@ -28,7 +28,7 @@ Personal OS is a meta prompt — a single file you paste into Claude Code to sca
 
 ## What not to break
 
-- The three-tier immutability model (sources sacred, synthesis append-only)
+- The three-tier immutability model (sources sacred, wiki pages kept current with old statements in `History`)
 - The incremental processing design (nightly synthesis must never reprocess already-processed files)
 - The root CLAUDE.md line limit (≤80 lines, it's loaded on every session, and `_bootstrap/tests/03-claude-md.sh` enforces this number)
 

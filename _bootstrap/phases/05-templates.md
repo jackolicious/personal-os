@@ -565,14 +565,15 @@ last_updated: {{DATE}}
 
 **Summary:** {{ONE_SENTENCE_SUMMARY}}
 
-**Key points:**
+## What is true now
+- {{STATEMENT}} ([[source-file]], {{DATE}})
+
+## Open questions
 -
 
-**Related:** 
-
-**Open questions:**
+## Related
 -
 
----
-<!-- Connections appended below by nightly synthesis and /personal-os-remember -->
+## History
+<!-- Old statements, dated, moved here by nightly synthesis and /personal-os-remember when they stop being true -->
 ```

@@ -320,8 +320,8 @@ check_present "$FILE" "Inbox/_index.md" \
 check_present "$FILE" "isolated" \
   "nightly-synthesis: processes each file in isolated subprocess"
 
-check_present "$FILE" "APPEND" \
-  "nightly-synthesis: updates wiki pages with dated sections (APPEND)"
+check_present "$FILE" "rewrite what this source changes" \
+  "nightly-synthesis: keeps wiki pages current instead of appending"
 
 check_present "$FILE" "PILLARS.md" \
   "nightly-synthesis: pillar auto-tagging from PILLARS.md"

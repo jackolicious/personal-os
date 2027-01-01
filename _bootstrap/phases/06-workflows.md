@@ -947,9 +947,9 @@ f. Moves original to `Inbox/_archive/[filename]`
 For each source processed tonight:
 a. Read its `connections` metadata
 b. For each named wiki page:
-   - **Exists** → read frontmatter, increment `sources:` count, update `last_updated:`, APPEND new dated section
-   - **Does not exist** → CREATE from `_system/templates/wiki-page.md`: fill `concept:` from page name, `Summary:` from the source's key_concepts/summary fields, seed with this connection as first dated section
-c. Never re-evaluate old connections
+   - **Exists** → read frontmatter, increment `sources:` count, update `last_updated:`, and update the page by the rule in `Knowledge/CLAUDE.md`: rewrite what this source changes, move the old statement to `History`
+   - **Does not exist** → CREATE from `_system/templates/wiki-page.md`: fill `concept:` from page name, `Summary:` from the source's key_concepts/summary fields, and put what the source says under `What is true now`, cited
+c. Touch only the pages tonight's sources name. The monthly lint checks the rest
 d. After each page touched, append ONE line to `Knowledge/wiki/log.md`:
    - New page: `## [DATE] created | [page.md] — seeded from [source slug]`
    - Existing page: `## [DATE] ingest | [page.md] — from [source slug]`
@@ -1007,7 +1007,7 @@ For each 1on1 summary and meeting summary processed tonight:
 - Log flags in `HEARTBEAT.md` under "Open Questions"
 - **Also file to wiki:** For each flagged pattern:
   a. Identify the closest wiki page (read `Knowledge/wiki/_index.md` — match concept column)
-  b. If a matching page exists: APPEND dated section with the pattern summary
+  b. If a matching page exists: add the pattern under `What is true now`, citing each source behind it
   c. If no page exists: CREATE from `_system/templates/wiki-page.md` using the pattern as the seed
   d. Append to `Knowledge/wiki/log.md`: `## [DATE] pattern | [page.md] — [one-line pattern description]`
 
@@ -1046,8 +1046,8 @@ Every 10 new Evidence log entries for a person (entries dated after the profile'
 - Log as processing_type: "profile-synthesis"
 
 After 5+ sources on any single wiki concept:
-- Append "Synthesis as of [date]" section to that wiki page
-- Do NOT delete prior connection entries
+- Tighten that wiki page in place: merge statements that overlap, rewrite `Summary:` to match, and split the page if it passes 200 lines
+- Keep every citation. A statement leaves `What is true now` only by moving to `History`
 - Append to `Knowledge/wiki/log.md`:
   `## [DATE] synthesis | [page.md] — synthesized from [N] sources`
 
@@ -1214,6 +1214,7 @@ If yes, post the brief to the configured Telegram chat.
    c. **Concept gaps** — terms appearing 3+ times across `Knowledge/annotated/` metadata `key_concepts` fields but with no wiki page
    d. **Unlinked entities** — a person mentioned in 3+ 1on1 summaries (scan `1on1s/*/sessions/_index.md` Key topic column) but no wiki page exists under their name
    e. **Possible contradictions** — two pages referencing the same entity with claims that look inconsistent by date (flag for human review — never auto-resolve)
+   f. **Claims gone stale**: pick the 20 statements most likely to have changed, favoring preferences, standing rules, and facts about people, jobs and outside services. Check each against its cited source and anything newer in the vault. A newer source settles it: fix the page by the rule in `Knowledge/CLAUDE.md`. Nothing settles it: mark it `Unclear` and list it in the report
 
 5. Write `Knowledge/wiki/_lint-report.md`:
 
@@ -1234,6 +1235,9 @@ If yes, post the brief to the configured Telegram chat.
 
    ### Possible contradictions (review manually)
    - [page-a.md] vs [page-b.md] — both reference "[entity]" with potentially conflicting claims
+
+   ### Claims checked
+   - [page.md] "[statement]": [fixed | unclear], [source]
 
    ### Summary
    [N] orphans | [N] stale | [N] gaps | [N] unlinked | [N] contradictions
@@ -1349,8 +1353,8 @@ The system does not write anything without explicit user confirmation.
 
 4. **Write each approved item**
    For a fix: make the edit, show that it works, and skip a to d. If it can't be done now, add it under `## Open` in `BACKLOG.md` as `- [DATE] fix: [path] | [change] | [why]`.
-   a. If page exists: append dated section, update `last_updated:` in frontmatter, increment `sources:` count by 1
-   b. If page doesn't exist: create from `_system/templates/wiki-page.md`, use the insight as `Summary:` and as the first dated section below the divider
+   a. If page exists: update it by the rule in `Knowledge/CLAUDE.md` (rewrite what changed, old statement to `History`), update `last_updated:` in frontmatter, increment `sources:` count by 1
+   b. If page doesn't exist: create from `_system/templates/wiki-page.md`, use the insight as `Summary:` and as the first statement under `What is true now`
    c. Update `Knowledge/wiki/_index.md`: add row if new page (`| [page.md] | [concepts] | 1 | [DATE] |`), update Last updated column if existing page
    d. Append to `Knowledge/wiki/log.md`:
       `## [DATE] remember | [page.md] — [one-line description of what was filed]`
