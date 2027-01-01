@@ -26,10 +26,11 @@ Dead simple. All you need to do is point Claude Code here. [→ Quickstart](#qui
 | When | What happens |
 |------|-------------|
 | 2am nightly | New notes and transcripts processed into summaries, commitments extracted to open loops, wiki connections made, patterns flagged, indexes refreshed |
+| 2am nightly | Decisions, opinions and corrections from your Claude conversations saved to the wiki. You choose which it may read: this vault only, everything on your Mac, or none |
 | 5am daily | Morning brief generated: open loops with tap-to-close links, today's meetings, recent decisions, relationship health, coaching insight |
 | Sunday 8pm | Week-ahead brief generated: 7-day calendar scan, meetings needing prep flagged, focus blocks suggested for deep-work loops |
 
-All three run inside `run-nightly.sh`. **Required Mac setting:** System Settings → Battery → Options → "Prevent automatic sleeping when on power adapter"
+All of them run inside `run-nightly.sh`. **Required Mac setting:** System Settings → Battery → Options → "Prevent automatic sleeping when on power adapter"
 
 ### On demand
 
@@ -49,6 +50,8 @@ All three run inside `run-nightly.sh`. **Required Mac setting:** System Settings
 ## Design principles
 
 - **Sources are sacred.** Raw transcripts and PDFs are never modified after ingestion.
+- **Pages say what is true now.** When something changes, the wiki statement is rewritten and the old one moves to `History` with its date. A monthly check compares the claims most likely to have gone stale against their sources.
+- **Silence gets reported.** If the nightly job stops, your next Claude session says so.
 - **Context-efficient.** Each tier is loaded at the right abstraction level. A daily briefing costs ~3k tokens in context, not 50k.
 - **Loops close where they open.** Every open loop in the morning briefing includes a tap-to-close link. Tap it on your phone — your mail app opens with a pre-filled subject, you send, and the next morning's briefing marks it done. No manual tracking, no re-surfacing things you already handled. Requires Gmail access (any mechanism — MCP, CLI, or equivalent). Skips gracefully if not connected.
 

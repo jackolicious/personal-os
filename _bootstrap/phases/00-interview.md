@@ -66,6 +66,16 @@ Team & Culture, Executive Alignment, Platform & Technical Foundation")_
 
 ---
 
+**Q8:** The nightly job can read your Claude conversations and save decisions, opinions and corrections to your wiki. Which may it read?
+
+- **This vault only** (default): conversations you start in this folder
+- **Everything on this Mac**: also your other Claude Code projects and Cowork sessions
+- **None**
+
+_(The raw text stays on your Mac, outside the vault, and goes to Claude the same way the conversations did. What it saves lands in `Knowledge/wiki/`. You can change this later in `_system/data/memory-config.json`.)_
+
+---
+
 ## After all answers: write `_bootstrap/interview-answers.md`
 
 ```markdown
@@ -96,6 +106,9 @@ _Captured during bootstrap setup_
 
 ## Strategic Pillars
 [Q7 answer — one pillar per line]
+
+## Conversation memory
+[Q8 answer: vault, all or off]
 ```
 
 **Confirm with one line** ("Interview complete — answers saved to _bootstrap/interview-answers.md"), then proceed to Phase 1.
