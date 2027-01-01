@@ -2,16 +2,16 @@
 
 ## Context
 
-I am [YOUR NAME], Head of Product at [COMPANY], starting [DATE].
+The vault belongs to the person described in `_bootstrap/interview-answers.md`.
 
-This system is my Chief of Staff second brain and personal knowledge management coach.
+It is their memory layer in plain markdown, with chief-of-staff tools on top. Any editor or AI tool can read it. Claude Code runs the commands and the nightly job.
 Primary use cases:
-- Process meeting transcripts (Granola / Fireflies / Zoom MCP / Otter → Inbox/transcripts/)
+- Process meeting transcripts (Granola / Fireflies / Zoom MCP / Otter to Inbox/transcripts/)
 - Convert PDFs to annotated Markdown via markitdown
 - Track open loops per person and per project — reviewed daily
 - Generate a daily briefing with coaching recommendations
 - Run weekly Cascade updates (down, lateral, up) using elicitation
-- Assemble product strategy from 1on1 inputs and market research
+- Keep the state of each project current from meetings and Claude sessions
 - Make nightly inferences and connections across all new content — incrementally
 - Tune to my preferences on an adaptive schedule (daily → weekly over 4 weeks)
 

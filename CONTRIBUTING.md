@@ -1,6 +1,6 @@
 # Contributing to Personal OS
 
-Personal OS is a meta prompt — a single file you paste into Claude Code to scaffold a second brain system. Contributions improve the prompt itself: the workflow playbooks, data models, slash commands, and setup sequence.
+Personal OS is a set of instructions Claude Code follows to build a markdown memory layer and the tools on top of it. Contributions improve those instructions: the workflows, data models, slash commands and setup.
 
 ## What's worth contributing
 
@@ -9,7 +9,7 @@ Personal OS is a meta prompt — a single file you paste into Claude Code to sca
 - New slash commands that fill real gaps
 - Data model changes that make the system more useful (like the `last_contact` field)
 - Fixes to setup steps that are confusing or don't work as described
-- Adaptations for roles beyond Head of Product
+- Adaptations for roles the defaults do not fit
 
 **Low value:**
 - Theoretical improvements you haven't tested
