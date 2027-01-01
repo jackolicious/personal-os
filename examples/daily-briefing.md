@@ -1,6 +1,6 @@
 # A sample briefing
 
-Maya Torres is made up. This is what Personal OS wrote for her on a trial run, shortened. It had three meeting transcripts and one Claude conversation to work from, and nobody edited the vault in between.
+Maya Torres is made up. This is what Personal OS wrote for her on a trial run, shortened. It worked from three meeting transcripts, one Claude conversation, and the goals and focus in her vault.
 
 ---
 
