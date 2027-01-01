@@ -47,6 +47,8 @@ Last Updated: [DATE]
 ## Current Focus
 [Update weekly — what is the most important thing right now]
 
+Last Updated: [DATE]
+
 ## This Week
 -
 
