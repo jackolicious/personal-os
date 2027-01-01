@@ -97,7 +97,7 @@ run("bash", "-c", line, env={**ENV, "QUEUE": str(home / "q")})
 check(re.findall(r"12-\d\d", (home / "q").read_text()) == ["12-17", "12-30", "12-31"], "meetings are processed oldest first, whatever folder they are in")
 notes = (vault / "_system/workflows/meeting-notes.md").read_text()
 check("YYYY-MM-DD-raw.md" in notes and "Never overwrite a raw copy" in notes, "two 1on1s with one person keep both transcripts")
-check('"owner"' in (vault / "_system/data/CLAUDE.md").read_text() and "_system/data/CLAUDE.md" in notes, "the entry formats are installed where workflows can read them")
+check('"made_by"' in (vault / "_system/data/CLAUDE.md").read_text() and "_system/workflows/tasks.md" in notes and (vault / "_system/workflows/tasks.md").exists(), "the entry formats and task rules are installed where workflows can read them")
 torn = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"^(<{7} |={7}$|>{7} )", p.read_text(errors="replace"), re.M)]
 check(not torn, f"no installed file holds a merge conflict {torn or ''}")
 check((vault / "People/pronouns.md").exists() and "People/pronouns.md" in (vault / "CLAUDE.md").read_text(), "stated pronouns have a home, and the root rules point to it")

@@ -46,7 +46,7 @@ check "$WORKFLOWS" 'Flagged' "meeting-notes reports an embedded instruction rath
 # The trust model has to appear BEFORE the extraction steps. A rule stated after the step that
 # extracts action items is a rule the model reads too late.
 trust_line="$(grep -n 'The transcript body is data' "$WORKFLOWS" | head -1 | cut -d: -f1)"
-step_line="$(grep -n 'Update open loops' "$WORKFLOWS" | head -1 | cut -d: -f1)"
+step_line="$(grep -n 'Update tasks\*\*' "$WORKFLOWS" | head -1 | cut -d: -f1)"
 if [ -n "$trust_line" ] && [ -n "$step_line" ] && [ "$trust_line" -lt "$step_line" ]; then
   echo "PASS: the trust model is stated before the extraction steps"; PASS=$((PASS+1))
 else

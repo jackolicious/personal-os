@@ -72,25 +72,21 @@ Run nightly synthesis manually.
 
 Follow `_system/workflows/nightly-synthesis.md` exactly.
 Process only new/changed files — never reprocess what's already in synthesis-log.
-Report: files processed, loops created, wiki pages updated, any patterns flagged.
+Report: files processed, tasks added, wiki pages updated, any patterns flagged.
 ```
 
-### `.claude/commands/personal-os-open-loops.md`
+### `.claude/commands/personal-os-tasks.md`
 
 ```markdown
-Review open loops. Usage: /personal-os-open-loops [optional filter]
+Review, add or finish tasks. Usage: /personal-os-tasks [optional filter or change]
 
-$ARGUMENTS may contain a person name or project name.
+$ARGUMENTS may be a person, a project, or a change such as "done: budget" or "add: call the landlord by Friday".
 
-1. Read `_system/data/open-loops.json`
-2. Read `profile/preferences/briefing.md` — extract `user_email:` for mailto links
-3. Filter if argument provided (context_person or project match)
-4. Sort: overdue first → due this week → critical priority → high priority → rest
-5. Display each: title, owner, priority, due date, days open, source
-   For each loop with a non-null slug, append on a new line: `[✓ Done?](mailto:[user_email]?subject=EXO_DONE%3A%3A[slug])`
-6. Flag any loop open >14 days without a note update
-7. Ask: "Do you want to update or archive any of these?"
-8. For each confirmed closure: set status="archived", closed_date=today
+1. Read `_system/workflows/tasks.md`
+2. If the user gave a change, make it with the script, show the line it printed, and stop
+3. Otherwise run `python3 _system/scripts/tasks.py tidy`, then `list` with the filter, and show the result as it is sorted
+4. Point out tasks open more than 14 days with no due date, and anything under `Suggested`
+5. Ask which to finish, drop, or keep. Move a kept suggestion to the right section in `TASKS.md`
 ```
 
 ### `.claude/commands/personal-os-new-1on1.md`
@@ -104,12 +100,11 @@ $ARGUMENTS contains the person's name.
 1. Create `1on1s/[Name]/` directory
 2. Create `1on1s/[Name]/CLAUDE.md` from `_system/templates/person-folder.md`
 3. Create `1on1s/[Name]/profile.md` from `_system/templates/person-profile.md`, following the profile contract in `1on1s/CLAUDE.md`. Leave a placeholder where you know nothing, a sparse honest profile beats a guessed one
-4. Create `1on1s/[Name]/open-loops.md` with empty header
-5. Create `1on1s/[Name]/sessions/` directory
-6. Create `1on1s/[Name]/ready-note.md` from `_system/templates/1on1-ready-note.md` with placeholder content
-7. Ask: "Tell me about [Name]: role, relationship to you, key context?"
-8. Fill in CLAUDE.md and the profile from the answer, citing each profile bullet `(you, YYYY-MM-DD)`, and add an Evidence log entry `### YYYY-MM-DD, profile created`
-9. Add to `People/team.md` or `People/stakeholders.md` as appropriate
+4. Create `1on1s/[Name]/sessions/` directory
+5. Create `1on1s/[Name]/ready-note.md` from `_system/templates/1on1-ready-note.md` with placeholder content
+6. Ask: "Tell me about [Name]: role, relationship to you, key context?"
+7. Fill in CLAUDE.md and the profile from the answer, citing each profile bullet `(you, YYYY-MM-DD)`, and add an Evidence log entry `### YYYY-MM-DD, profile created`
+8. Add to `People/team.md` or `People/stakeholders.md` as appropriate
 ```
 
 ### `.claude/commands/personal-os-new-interview-role.md`

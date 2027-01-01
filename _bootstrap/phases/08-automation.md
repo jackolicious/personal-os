@@ -1815,6 +1815,233 @@ echo "memory: stopped after $MAX_BATCHES batches, the rest waits for tomorrow."
 
 ---
 
+## Step 1d: Create the task list script
+
+`TASKS.md` is plain text, so anyone can edit it anywhere. This script does the parts that should not
+cost a model anything or vary between runs: sorting, spotting duplicates, and filing what is done.
+
+**`_system/scripts/tasks.py`**
+
+```python
+#!/usr/bin/env python3
+"""Keep TASKS.md, the vault's one task list. Plain checkboxes, so any editor or AI can change it too.
+
+  list [WORDS] [--section S] [--json]     open tasks, most urgent first
+  add "TEXT" [--section S] [--again]      add one, unless it is already there or already finished
+  done "WORDS" [--why TEXT]               finish the one task that matches
+  drop "WORDS" [--why TEXT]               stop tracking it without doing it
+  tidy                                    file checked tasks, expire old suggestions
+  check                                   report lines that cannot be read (exit 1 if any)
+
+A task is one line: `- [ ] Book the room due:2027-01-15 !high [[Projects/Offsite/CLAUDE]]`.
+Every marker is optional: due:DATE, added:DATE, !high, !focus (needs quiet time). Indented lines
+below a task are its notes and move with it. Nothing is deleted: finished and dropped tasks go to
+_system/data/tasks-done.md.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+VAULT = Path(os.environ.get("VAULT") or Path(__file__).resolve().parents[2])
+TASKS = VAULT / "TASKS.md"
+DONE = VAULT / "_system/data/tasks-done.md"
+TODAY = dt.date.today()
+ITEM = re.compile(r"^[-*+] \[(.)\] +(.*\S)\s*$")
+MARKER = re.compile(r"(?<!\S)(due|added):(\S+)")
+SMALL = set("a an and at by for from in my of on or our that the this to with".split())
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    os.chmod(tmp, path.stat().st_mode & 0o777 if path.exists() else 0o644)
+    os.replace(tmp, path)
+
+
+def date(text):
+    try:
+        return dt.date.fromisoformat(text)
+    except ValueError:
+        return None
+
+
+def read():
+    """Return every line, and the tasks found in them."""
+    if not TASKS.exists():
+        sys.exit(f"no {TASKS}")
+    lines = TASKS.read_text(encoding="utf-8").splitlines()
+    tasks, section, last = [], "", None
+    for i, line in enumerate(lines):
+        if line.startswith("## "):
+            section, last = line[3:].strip(), None
+        elif m := ITEM.match(line):
+            marks = dict(MARKER.findall(m[2]))
+            last = {"section": section, "text": m[2], "mark": m[1], "due": marks.get("due"), "added": marks.get("added"),
+                    "high": "!high" in m[2].split(), "focus": "!focus" in m[2].split(), "start": i, "end": i + 1}
+            tasks.append(last)
+        elif last and line[:1] in " \t" and line.strip():
+            last["end"] = i + 1
+        else:
+            last = None
+    return lines, tasks
+
+
+def setting(lines, name, default):
+    return next((int(m[1]) for l in lines if (m := re.match(rf"{name}: *(\d+)", l))), default)
+
+
+def words(text):
+    text = re.sub(r"\[\[[^\]|]*\|([^\]]*)\]\]", r"\1", MARKER.sub("", text))
+    return set(re.findall(r"\w+", re.sub(r"\[\[.*?\]\]|!\w+|\(.*?\)", " ", text).lower())) - SMALL
+
+
+def same(a, b):
+    """The same task in nearly the same words. A different number or name is a different task."""
+    a, b = words(a), words(b)
+    return bool(a) and (a == b or (len(a & b) / len(a | b) >= 0.8 and not any(re.search(r"\d", w) for w in a ^ b)))
+
+
+def rank(t):
+    due = date(t["due"] or "")
+    days = (due - TODAY).days if due else None
+    group = 0 if days is not None and days < 0 else 1 if days is not None and days <= 7 else 2 if t["high"] else 3
+    return group, days if days is not None else 9999
+
+
+def opened(a):
+    found = [t for t in read()[1] if t["mark"] == " "]
+    want = " ".join(a.words).lower().split()
+    return [t for t in found if all(w in f"{t['section']} {t['text']}".lower() for w in want)]
+
+
+def list_(a):
+    found = sorted((t for t in opened(a) if a.section in ("", t["section"])), key=rank)
+    if a.json:
+        print(json.dumps([{k: t[k] for k in ("section", "text", "due", "added", "high", "focus")} for t in found], indent=1, ensure_ascii=False))
+        return
+    for t in found:
+        group, days = rank(t)
+        when = f"overdue {-days}d" if group == 0 else f"due in {days}d" if days != 9999 else ""
+        age = date(t["added"] or "")
+        text = re.sub(r"\s*(?<!\S)added:\S+", "", t["text"])
+        print(" | ".join(x for x in (t["section"], when, text, f"open {(TODAY - age).days}d" if age else "") if x))
+    print(f"{len(found)} open")
+
+
+def file_away(lines, moves):
+    """Move tasks to the finished list. Write that list first, so a crash can repeat a task but not lose one."""
+    log = DONE.read_text(encoding="utf-8") if DONE.exists() else "# Finished tasks\n\nNewest last. `[x]` was done, `[-]` was dropped.\n\n"
+    for t, mark, why in moves:
+        notes = lines[t["start"] + 1:t["end"]]
+        log += "\n".join([f"- [{mark}] {TODAY} {t['text']}" + (f" ({why})" if why else "")] + notes) + "\n"
+    write(DONE, log)
+    gone = {i for t, *_ in moves for i in range(t["start"], t["end"])}
+    write(TASKS, "\n".join(l for i, l in enumerate(lines) if i not in gone) + "\n")
+
+
+def add(a):
+    text = re.sub(r"\s+", " ", " ".join(a.words)).strip()
+    lines, tasks = read()
+    for name, value in MARKER.findall(text):
+        if not date(value):
+            sys.exit(f"not a date: {name}:{value}. Use {name}:YYYY-MM-DD")
+    if not words(text):
+        sys.exit("say what the task is")
+    for t in tasks:
+        if same(text, t["text"]):
+            print(f"already there, in {t['section']}: {t['text']}")
+            return
+    if DONE.exists() and not a.again:
+        for l in DONE.read_text(encoding="utf-8").splitlines():
+            if (m := ITEM.match(l)) and same(text, re.sub(r"^\S+ ", "", m[2])):
+                print(f"already finished or dropped: {m[2]}. Use --again if it is new work")
+                return
+    heads = [i for i, l in enumerate(lines) if l.startswith("## ")]
+    names = [lines[i][3:].strip() for i in heads]
+    section = a.section or (names[0] if names else "")
+    if section not in names:
+        sys.exit(f"no section \"{section}\". There is: {', '.join(names)}")
+    at = names.index(section)
+    end = heads[at + 1] if at + 1 < len(heads) else len(lines)
+    while end > heads[at] + 1 and not lines[end - 1].strip():
+        end -= 1
+    new = f"- [ ] {text}" + ("" if re.search(r"(?<!\S)added:", text) else f" added:{TODAY}")
+    lines[end:end] = ([""] if end == heads[at] + 1 else []) + [new]
+    write(TASKS, "\n".join(lines) + "\n")
+    print(f"added to {section}: {text}")
+
+
+def close(a, mark):
+    found = opened(a)
+    exact = [t for t in found if words(t["text"]) == words(" ".join(a.words))]
+    found = exact if len(exact) == 1 else found
+    if len(found) != 1:
+        print(f"{len(found)} tasks match, nothing changed" + ("" if not found else ". Use more words:"))
+        for t in found:
+            print("  " + t["text"])
+        sys.exit(1)
+    file_away(read()[0], [(found[0], mark, a.why)])
+    print(("finished: " if mark == "x" else "dropped: ") + found[0]["text"])
+
+
+def tidy(a):
+    lines, tasks = read()
+    limit = setting(lines, "suggested_days", 14)
+    moves = []
+    for t in tasks:
+        added = date(t["added"] or "")
+        if t["mark"] in "xX":
+            moves.append((t, "x", ""))
+        elif t["mark"] == "-":
+            moves.append((t, "-", ""))
+        elif t["section"] == "Suggested" and t["mark"] == " " and added and (TODAY - added).days > limit:
+            moves.append((t, "-", f"suggested {limit} days ago, never picked up"))
+    if moves:
+        file_away(lines, moves)
+    print(f"{len(moves)} filed, {len(tasks) - len(moves)} on the list")
+
+
+def check(a):
+    lines, tasks = read()
+    bad = [f"line {t['start'] + 1}: {k}:{t[k]} is not a date" for t in tasks for k in ("due", "added") if t[k] and not date(t[k])]
+    bad += [f"line {t['start'] + 1}: over 300 characters, move the detail to a linked page" for t in tasks if len(t["text"]) > 300]
+    bad += [f"line {i + 1}: looks like a task but has no readable checkbox: {l.strip()[:60]}" for i, l in enumerate(lines)
+            if re.match(r"\s*[-*+] ?\[.?\]", l) and not ITEM.match(l.lstrip()) and "`" not in l]
+    print("\n".join(bad) if bad else "ok")
+    sys.exit(bool(bad))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest="cmd", required=True)
+    for name in ("list", "add", "done", "drop", "tidy", "check"):
+        c = s.add_parser(name)
+        if name not in ("tidy", "check"):
+            c.add_argument("words", nargs="*" if name == "list" else "+")
+        if name in ("list", "add"):
+            c.add_argument("--section", default="")
+        if name in ("done", "drop"):
+            c.add_argument("--why", default="")
+    s.choices["list"].add_argument("--json", action="store_true")
+    s.choices["add"].add_argument("--again", action="store_true")
+    a = p.parse_args()
+    {"list": list_, "add": add, "tidy": tidy, "check": check,
+     "done": lambda a: close(a, "x"), "drop": lambda a: close(a, "-")}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+---
+
 ## Step 2: Write vault operational permissions
 
 The overnight `claude --print` calls cannot ask for approval, so this allows what they need: reading and
@@ -1842,13 +2069,7 @@ writing in the vault, and the vault's own scripts. The hooks are the session-sta
       "Bash(cat *)",
       "Bash(grep *)",
       "Bash(date *)",
-      "mcp__plugin_telegram_telegram__reply",
-      "mcp__claude_ai_Gmail__search_threads",
-      "mcp__claude_ai_Gmail__label_message",
-      "mcp__claude_ai_Gmail__label_thread",
-      "mcp__claude_ai_Gmail__unlabel_message",
-      "mcp__claude_ai_Gmail__create_label",
-      "mcp__claude_ai_Gmail__list_labels"
+      "mcp__plugin_telegram_telegram__reply"
     ]
   },
   "hooks": {

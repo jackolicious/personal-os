@@ -47,8 +47,6 @@ check_present "synthesis-log\.json" "rule: check synthesis-log.json before proce
 check_present "Knowledge/annotated/" "rule: never modify Knowledge/annotated/"
 check_present "wiki-query\.md.*before answering\|General or factual questions" \
   "rule: general questions route through wiki-query.md before answering"
-check_present "Open loops.*append only\|append only.*open loops\|Open loops: append only" \
-  "rule: open loops append only"
 check_present "Wiki pages state what is true now" "rule: wiki pages stay current"
 
 echo ""
@@ -57,7 +55,6 @@ check_present "personal-os-daily-briefing" "command: personal-os-daily-briefing"
 check_present "personal-os-cascade" "command: personal-os-cascade"
 check_present "personal-os-1on1-prep" "command: personal-os-1on1-prep"
 check_present "personal-os-nightly" "command: personal-os-nightly"
-check_present "personal-os-open-loops" "command: personal-os-open-loops"
 check_present "personal-os-new-1on1" "command: personal-os-new-1on1"
 check_present "personal-os-career-evidence" "command: personal-os-career-evidence"
 check_present "personal-os-week-ahead" "command: personal-os-week-ahead"
@@ -79,6 +76,8 @@ echo "-- Root CLAUDE.md: always load --"
 check_present "GOALS\.md" "always load: GOALS.md"
 check_present "HEARTBEAT\.md" "always load: HEARTBEAT.md"
 check_present "PILLARS\.md" "always load: PILLARS.md"
+check_present "never start a second list" "rule: one task list"
+check_present "personal-os-tasks" "command: personal-os-tasks"
 check_present "profile/preferences/synthesis\.md" "always load: profile/preferences/synthesis.md"
 check_present "profile/preferences/communication\.md" "always load: profile/preferences/communication.md"
 
@@ -126,13 +125,6 @@ echo ""
 echo "-- Meetings/CLAUDE.md template --"
 
 check_present "YYYY-MM-DD-\[slug\]\|YYYY-MM-DD-\[" "meetings: folder pattern YYYY-MM-DD-[slug]"
-check_present "Owner:" "meetings: action-items.md Owner column"
-check_present "Due:" "meetings: action-items.md Due column"
-check_present "Priority:" "meetings: action-items.md Priority column"
-check_present "Source:" "meetings: action-items.md Source column"
-check_present "Completed\|never deleted\|never delete" \
-  "meetings: completed items rule"
-
 # ── People/CLAUDE.md ────────────────────────────────────────────────────────
 
 echo ""

@@ -44,30 +44,6 @@ echo ""
 # ---------------------------------------------------------------------------
 # daily-briefing
 # ---------------------------------------------------------------------------
-echo "-- acknowledgment-scan --"
-
-check_present "$FILE" "acknowledgment-scan" \
-  "acknowledgment-scan: workflow file defined"
-
-check_present "$FILE" "EXO_DONE" \
-  "acknowledgment-scan: EXO_DONE slug pattern defined"
-
-check_present "$FILE" "SKIP" \
-  "acknowledgment-scan: SKIP graceful degradation defined"
-
-check_present "$FILE" "48 hours\|newer_than:2d" \
-  "acknowledgment-scan: scan window defined"
-
-check_present "$FILE" "archived" \
-  "acknowledgment-scan: closes loops by setting status to archived"
-
-check_present "$FILE" "Archive\|archive\|label.*EXO_DONE\|EXO_DONE.*label" \
-  "acknowledgment-scan: archives signal emails after processing"
-
-check_present "$FILE" "user_email\|profile/preferences/briefing" \
-  "acknowledgment-scan: reads user_email from briefing.md"
-
-echo ""
 echo "-- daily-briefing --"
 
 check_present "$FILE" "daily-briefing" \
@@ -87,9 +63,6 @@ check_present "$FILE" "profile/preferences/briefing.md" \
 
 check_present "$FILE" "Inbox/_unrouted.md" \
   "daily-briefing: checks Inbox/_unrouted.md"
-
-check_present "$FILE" "_system/data/open-loops.json" \
-  "daily-briefing: loads open-loops.json"
 
 check_present "$FILE" "threshold" \
   "daily-briefing: references commitment load thresholds"
@@ -115,20 +88,11 @@ check_present "$FILE" "_system/data/synthesis-log.json" \
 check_present "$FILE" "### Today's focus" \
   "daily-briefing: output includes ### Today's focus"
 
-check_present "$FILE" "### Open loops requiring action" \
-  "daily-briefing: output includes ### Open loops requiring action"
+check_present "$FILE" "### Tasks needing action" \
+  "daily-briefing: output includes ### Tasks needing action"
 
 check_present "$FILE" "_system/briefings/" \
   "daily-briefing: outputs to _system/briefings/"
-
-check_present "$FILE" "acknowledgment-scan\|Step 0\|Acknowledgment scan" \
-  "daily-briefing: Step 0 acknowledgment scan defined"
-
-check_present "$FILE" "EXO_DONE\|mailto" \
-  "daily-briefing: mailto acknowledgment links in open loops output"
-
-check_present "$FILE" "Loops closed\|CLOSED\|loops closed" \
-  "daily-briefing: Loops closed section in output format"
 
 echo ""
 
@@ -182,12 +146,6 @@ check_present "$FILE" "synthesis-log.json" \
 
 check_present "$FILE" "raw.md" \
   "meeting-notes: creates immutable raw.md"
-
-check_present "$FILE" "open-loops.json" \
-  "meeting-notes: updates open-loops.json"
-
-check_present "$FILE" "slug" \
-  "meeting-notes: generates slug on loop creation"
 
 check_present "$FILE" "Inbox/_archive/" \
   "meeting-notes: archives to Inbox/_archive/"
@@ -286,9 +244,6 @@ check_present "$FILE" "ready-note.md" \
 check_present "$FILE" "2 most recent" \
   "1on1-prep: reads only 2 most recent session summaries"
 
-check_present "$FILE" "context_person" \
-  "1on1-prep: filters open-loops.json by context_person"
-
 check_present "$FILE" "profile/preferences/1on1.md" \
   "1on1-prep: loads profile/preferences/1on1.md"
 
@@ -322,12 +277,6 @@ check_present "$FILE" "isolated" \
 
 check_present "$FILE" "rewrite what this source changes" \
   "nightly-synthesis: keeps wiki pages current instead of appending"
-
-check_present "$FILE" "PILLARS.md" \
-  "nightly-synthesis: pillar auto-tagging from PILLARS.md"
-
-check_present "$FILE" "Deduplication" \
-  "nightly-synthesis: deduplication pass on open loops"
 
 check_present "$FILE" "Career evidence extraction" \
   "nightly-synthesis: career evidence extraction step"
@@ -388,9 +337,6 @@ check_present "$FILE" "### Meetings needing prep" \
 
 check_present "$FILE" "### Focus work this week" \
   "week-ahead: output includes ### Focus work this week"
-
-check_present "$FILE" "requires_focus" \
-  "week-ahead: surfaces loops where requires_focus = true"
 
 echo ""
 

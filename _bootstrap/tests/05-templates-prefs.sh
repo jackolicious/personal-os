@@ -50,8 +50,6 @@ check_present "$FILE" "1on1-summary\.md"             "1on1-summary.md template d
 check_present "$FILE" "^processed_at:"               "1on1-summary.md frontmatter: processed_at:"
 check_present "$FILE" "## One-line read"             "1on1-summary.md section: ## One-line read"
 check_present "$FILE" "## Decisions made"            "1on1-summary.md section: ## Decisions made"
-check_present "$FILE" "## Open loops opened"         "1on1-summary.md section: ## Open loops opened"
-check_present "$FILE" "## Open loops closed"         "1on1-summary.md section: ## Open loops closed"
 check_present "$FILE" "## Themes"                    "1on1-summary.md section: ## Themes"
 check_present "$FILE" "## Notable signals"           "1on1-summary.md section: ## Notable signals"
 echo ""
@@ -106,10 +104,8 @@ echo ""
 # ---------------------------------------------------------------------------
 echo "-- 1on1-ready-note.md --"
 check_present "$FILE" "1on1-ready-note\.md"          "1on1-ready-note.md template defined"
-check_present "$FILE" "## Priority Open Loops"       "1on1-ready-note.md section: ## Priority Open Loops"
 check_present "$FILE" "## Last Session Highlights"   "1on1-ready-note.md section: ## Last Session Highlights"
 check_present "$FILE" "## My Notes"                  "1on1-ready-note.md section: ## My Notes"
-check_present "$FILE" "## Recent Action Items"       "1on1-ready-note.md section: ## Recent Action Items"
 check_present "$FILE" "## Session History"           "1on1-ready-note.md section: ## Session History"
 check_present "$FILE" "<!-- MANUAL"                  "1on1-ready-note.md marker: <!-- MANUAL -->"
 check_present "$FILE" "<!-- END MANUAL"              "1on1-ready-note.md marker: <!-- END MANUAL -->"
@@ -126,7 +122,6 @@ check_present "$FILE" "\*\*Last contact:\*\*"        "person-folder.md field: **
 check_present "$FILE" "\*\*Sessions:\*\*"            "person-folder.md field: **Sessions:**"
 check_present "$FILE" "## Key context"               "person-folder.md section: ## Key context"
 check_present "$FILE" "## Themes"                    "person-folder.md section: ## Themes"
-check_present "$FILE" "## Open loops"                "person-folder.md section: ## Open loops"
 echo ""
 
 # ---------------------------------------------------------------------------
@@ -175,16 +170,11 @@ echo ""
 # ---------------------------------------------------------------------------
 echo "-- preferences/briefing.md --"
 check_present "$FILE" "preferences/briefing\.md"     "briefing.md preference defined"
-check_present "$FILE" "## Open loop display order"   "briefing.md section: ## Open loop display order"
 check_present "$FILE" "## Coaching tone"             "briefing.md section: ## Coaching tone"
 check_present "$FILE" "## Length"                    "briefing.md section: ## Length"
 check_present "$FILE" "## What to always include"   "briefing.md section: ## What to always include"
 check_present "$FILE" "## Commitment load thresholds" "briefing.md section: ## Commitment load thresholds"
-check_present "$FILE" "critical"                     "briefing.md threshold: critical"
 check_present "$FILE" "high"                         "briefing.md threshold: high"
-check_present "$FILE" "user_email"                   "briefing.md field: user_email (acknowledgment loop)"
-check_present "$FILE" "interview-answers\|Interview.*Email\|Email.*interview" \
-                                                     "briefing.md user_email sourced from interview answers"
 echo ""
 
 # ---------------------------------------------------------------------------

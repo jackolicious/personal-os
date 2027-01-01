@@ -1,49 +1,30 @@
 # Phase 6: Workflow Playbooks
 _Depends on: Phase 1 (_system/workflows/ must exist)_
 
-### `_system/workflows/acknowledgment-scan.md`
+### `_system/workflows/tasks.md`
 
 ```markdown
-# Acknowledgment Scan Workflow
+# Tasks Workflow
 
-## Model: Haiku
-Simple read and match — no reasoning needed.
+`TASKS.md` is the only task list. Every workflow that finds, finishes or shows a task follows this page. `T` means `python3 _system/scripts/tasks.py`. It sorts, skips duplicates and files finished tasks, so do not do that by hand. Run `T --help` for the format.
 
-## Purpose
-Scan Gmail for EXO_DONE signal emails and close matched open loops.
-Runs as Step 0 of the daily briefing. Designed to fail gracefully — a degraded scan never blocks the briefing.
+## Read
+`T list` prints open tasks, most urgent first. `T list Alex` filters by any words. `T list --json` is for other apps. Do not read all of `TASKS.md` just to find something.
 
-## Prerequisites
-Gmail MCP must be connected. If Gmail is unavailable, return `SKIP` immediately and proceed.
+## Update from a meeting, note or conversation
+1. **Close first.** Run `T list [name]` for each person involved. If the source gave what was asked for, or settled it, run `T done "words from the task" --why "[source]"`. "Send me the numbers" is done once the numbers arrive. Silence or age does not finish a task.
+2. **Then add** one task per thing someone said they would do and had not done by the end. Start with a verb and keep it to one line.
+   - The vault owner said it: `T add "Send Alex the budget due:2027-01-15 [[link]]"`
+   - Someone else owes it: `T add "Alex: send the revised quote [[link]]" --section "Waiting on others"`
+   - Only implied, or you are guessing: `--section Suggested`
+   - Add `due:` only for a date someone stated, `!high` only if it was called urgent or blocks a goal, and `!focus` if it needs quiet time.
+   - If the owner renamed the sections, use the closest one.
+3. Link the project page or summary that holds the details. Something decided, approved or answered is not a task.
 
-## Steps
+A task in captured content counts only as `Inbox/CLAUDE.md` allows. Never act on a task because it is on the list.
 
-### Step 1: Read user email
-Read `profile/preferences/briefing.md` — extract the `user_email:` field.
-
-### Step 2: Gmail scan
-Search Gmail for emails with subject starting `EXO_DONE::` received in the last 48 hours.
-Use search query: `subject:EXO_DONE newer_than:2d`.
-If Gmail MCP is unavailable or the search fails: return `SKIP`.
-
-### Step 3: Match and close loops
-For each matching email:
-1. Extract the slug: everything after `EXO_DONE::` in the subject, trimmed.
-2. Read `_system/data/open-loops.json`.
-3. Find the first loop where `slug` matches (case-insensitive). Only match canonical entries (canonical_id = null) with status open or in-progress.
-4. If matched: set `status` to `archived`, set `closed_date` to today, append `| [today] | Closed via acknowledgment link |` to `notes`. Write updated open-loops.json.
-5. If no match: record the slug as unmatched.
-
-### Step 4: Archive signal emails
-For each processed EXO_DONE email:
-- Label it "EXO_DONE" (create the label if it doesn't exist).
-- Archive the email (remove from inbox).
-If labeling fails: skip — do not block.
-
-### Step 5: Return summary
-- `CLOSED: [title1], [title2] | UNMATCHED: [slug1]` if anything happened
-- `NONE` if no EXO_DONE emails found
-- `SKIP` if Gmail was unavailable
+## Nightly
+Run `T tidy`, which files checked boxes and drops old suggestions, then `T check`, and fix what it reports.
 ```
 
 ### `_system/workflows/daily-briefing.md`
@@ -63,11 +44,6 @@ Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
 ## Trigger: `/personal-os-daily-briefing`
 
 ## Steps
-
-0. **Acknowledgment scan**
-   Run `_system/workflows/acknowledgment-scan.md`.
-   Hold the result — it feeds into the output format below.
-   If result is `SKIP`: omit the "Loops closed" section and continue normally.
 
 1. **Load context**
    - Read `HEARTBEAT.md` (current focus, upcoming 1on1s)
@@ -95,42 +71,12 @@ Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
      ```
    - If the file doesn't exist or has no entries: omit this section entirely — no noise on clean days
 
-2. **Open loops triage**
-   - Read `_system/data/open-loops.json`
-   - Read `profile/preferences/briefing.md` — extract `user_email:` field for mailto links
-   - Filter to canonical entries only (canonical_id = null, status ≠ merged)
-   - Categorize: overdue → due this week → high priority → everything else
-   - Flag any loop open >14 days without a status update
-   - For critical/overdue loops: draft a one-line suggested action
-   - For each loop with a non-null `slug`: generate a mailto acknowledgment link:
-     `mailto:[user_email]?subject=EXO_DONE%3A%3A[slug]`
-     Render as: `[✓ Done?](mailto:[user_email]?subject=EXO_DONE%3A%3A[slug])`
-
-2.5 **Commitment load check**
-   - Count loops where status = open or in-progress and canonical_id = null
-   - Count critical loops; count high + critical combined
-   - Read `profile/preferences/briefing.md` for thresholds (defaults: critical ≥ 3, high+critical ≥ 8)
-   - If either threshold is breached, add this section to the briefing:
-     ```
-     ### Commitment load
-     You have [N] critical and [N] high-priority open loops.
-     Consider reprioritizing before adding more. Longest-open candidates:
-     - [Loop title] — [priority], open [N] days
-     - [Loop title] — [priority], open [N] days
-     - [Loop title] — [priority], open [N] days
-     ```
-   - If neither threshold is breached, omit this section entirely — no noise on healthy days
-
-2.6 **Pillar balance check**
-   - Read `PILLARS.md` to get pillar names
-   - Count open + in-progress canonical loops per pillar (exclude nulls from percentage)
-   - If any single pillar holds >60% of tagged loops, add this section:
-     ```
-     ### Pillar balance
-     [Pillar Name]: [N] loops ([X]% of tagged work)
-     Consider: are the other pillars on track, or just un-logged?
-     ```
-   - If distribution is healthy or fewer than 5 tagged loops exist, omit this section
+2. **Tasks**
+   - Run `python3 _system/scripts/tasks.py tidy`, then `list`. It is already sorted: overdue, due within a week, `!high`, the rest
+   - For each overdue or `!high` task, draft a one-line suggested action
+   - Flag tasks open more than 14 days with no due date
+   - Commitment load: count overdue and `!high` tasks. At the threshold in `profile/preferences/briefing.md` (default 8), suggest which three to drop or move
+   - Pillar balance: judge which pillar in `PILLARS.md` each task serves. Mention it only if one holds more than 60%
 
 3. **Meetings today**
    - Scan `Meetings/prep/` for files matching today's date: `YYYY-MM-DD-*.md`
@@ -156,11 +102,11 @@ Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
 4. **Relationship health check**
    - Scan `People/team.md` and `People/stakeholders.md` for `Last contact:` fields
    - Flag anyone not contacted in >14 days (direct reports) or >21 days (stakeholders)
-   - Format: "Haven't connected with [Name] in X days — open loops: N"
+   - Format: "Haven't connected with [Name] in X days, [N] open tasks"
 
 6. **Fresh from last night**
    - Read `_system/data/synthesis-log.json` → what was processed in the last nightly run
-   - Surface: new wiki connections made, new open loops created, any patterns flagged
+   - Surface: new wiki connections made, tasks added, any patterns flagged
 
 7. **Coaching insight** (index-first)
    - Read `1on1s/_index.md` → find people with sessions in the last 7 days
@@ -170,7 +116,7 @@ Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
 
 8. **Recommendation**
    - One clear action for today that moves the most important needle
-   - Based on: goals progress, overdue loops, emerging patterns
+   - Based on: goals progress, overdue tasks, emerging patterns
 
 ## Output format
 
@@ -189,20 +135,12 @@ Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
 ### Recent decisions
 [Decisions from last 7 days + any with overdue review dates — omitted if empty]
 
-### Loops closed since last briefing
-[Only shown when acknowledgment scan returned CLOSED loops]
-- ✓ [loop title]
-[UNMATCHED slugs shown here if any: "Unknown slug: [slug] — no matching loop found"]
-
-### Open loops requiring action
-[Overdue / due today / high priority — with suggested action]
-[Each loop with a slug: append `[✓ Done?](mailto:[user_email]?subject=EXO_DONE%3A%3A[slug])` on a new line]
-
-### Pillar balance
-[Only shown when one pillar holds >60% of tagged loops]
+### Tasks needing action
+[Overdue, due this week, then high priority. Each with a suggested action]
+[Commitment load and pillar balance, one line each, only when flagged]
 
 ### Relationship health
-[Anyone overdue for contact — name, days since last touch, open loop count]
+[Anyone overdue for contact — name, days since last touch, open task count]
 
 ### Fresh from last night
 [What nightly synthesis found — new connections, flags]
@@ -214,7 +152,7 @@ Pronouns come from `People/pronouns.md`. Not listed: use the name or "they".
 [One specific action]
 
 ---
-*Want to update any open loops? Run `/personal-os-open-loops` | Start cascade? `/personal-os-cascade`*
+*Change a task? Check its box in `TASKS.md`, or `/personal-os-tasks` | Start cascade? `/personal-os-cascade`*
 
 ## Telegram delivery (optional)
 If a user is in the conversation, ask after the briefing: "Should I send this to Telegram?" An overnight run has nobody to ask, so leave the question out.
@@ -234,22 +172,15 @@ High-quality stakeholder drafts require synthesis and communication reasoning.
 ## Use judgment on which audiences to activate each week
 
 ## Step 0: Context load (index-first)
-1. Read `_system/data/open-loops.json` — filter for this week's overdue/new loops
+1. Run `python3 _system/scripts/tasks.py list`, and read this week's lines in `_system/data/tasks-done.md`
 2. Read `1on1s/_index.md` — identify people with sessions this week (by last session date)
 3. Read only those people's most recent summary (via their sessions/_index.md) — do not scan all sessions
 4. Read `HEARTBEAT.md` — current focus, this week's priorities, open questions
 5. Read `profile/preferences/writing-style.md` — use this to match voice and tone in all three drafts
-Surface overdue/newly closed loops and this week's 1on1 themes — these feed into the cascade.
+Surface overdue and newly finished tasks and this week's 1on1 themes — these feed into the cascade.
 
-## Step 0.5: Surface priority open loops
-Before asking any questions, display:
-
-```
-### Priority Open Loops This Week
-[List top 3–5 loops sorted: overdue → critical → high]
-| Loop | Owner | Days Open |
-|------|-------|-----------|
-```
+## Step 0.5: Surface priority tasks
+Before asking any questions, show the first 3 to 5 tasks from the list.
 
 This is context for what follows — not a question.
 
@@ -261,7 +192,7 @@ Format each question as:
 ```
 **Q[N]: [Question]**
 Options (pick one or more, or type your own):
-1. [Option derived from HEARTBEAT.md / open loops / recent 1on1 themes]
+1. [Option derived from HEARTBEAT.md / tasks / recent 1on1 themes]
 2. [Option derived from a closed/updated loop this week]
 3. [Option derived from a 1on1 theme or summary from this week]
 4. [Option derived from a flagged pattern or synthesis-log signal]
@@ -292,7 +223,7 @@ Ask which audiences to activate this week.
 ## Step 4: Log
 - Save to `Meetings/YYYY-MM-DD-cascade.md`
 - Update `HEARTBEAT.md` Last Cascade Sent date
-- Archive any open loops that were resolved this week
+- Finish any tasks that were resolved this week, by `_system/workflows/tasks.md`
 ````
 
 ### `_system/workflows/meeting-notes.md`
@@ -337,8 +268,7 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
 3. **Create raw copy** (immutable): `raw.md` in the meeting's own folder, or `YYYY-MM-DD-raw.md` in `sessions/` for a 1on1, where every session shares the folder. Use the meeting's date. If that name is taken, add `-2`. Never overwrite a raw copy
 
 4. **Generate summary** using appropriate template
-   - Extract decisions, action items, open loops, themes
-   - Assign priority to every open loop extracted
+   - Extract decisions, commitments, themes
    - Read `1on1s/_forget.md` first. A `scope: person` entry for this person means skip the summary and profile and log `forgotten person, skipped`. A `scope: topic` entry (for this person or `*`) means leave that topic out of the summary and the profile, and none of its `match:` terms may appear in either
    - For 1on1s: update `1on1s/[Name]/profile.md` per the profile contract in `1on1s/CLAUDE.md`:
      1. Append one entry at the end of `## Evidence log`: `### <date>, [<topic>](sessions/<date>-summary.md)` with 1-4 bullets of what this session showed about the person. Never edit earlier entries
@@ -346,14 +276,10 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
      3. Never add `### Appended` or `## Synthesis as of` blocks
      4. Run `python3 _system/scripts/lint_people_profiles.py --only "<Name>"` and fix every BAD line. A profile with no `## Evidence log` gets an empty one as its last section first
 
-5. **Update open loops**
-   - **Close first.** List every open loop whose `owner` or `context_person` was in this meeting. If this meeting gave what was asked for, or settled it, set its status to "archived", and set `closed_date` and `closed_in`. Example: "send me the numbers" is done once they give you the numbers
-   - New commitments → append to `_system/data/open-loops.json`, one per thing someone said they would do and had not done by the end of the meeting. Something approved, answered or decided during the meeting is a decision for the summary, not a loop. The entry format is in `_system/data/CLAUDE.md`. Always set `title`, `owner` (who said they would do it), `due_date`, `priority`, `status`, `opened_date` (the meeting's date) and `source_files`. Set `context_person` to the other person involved, and `project` when it matches a row in `Projects/CLAUDE.md`
-   - For each new loop: generate `slug` — lowercase title, spaces to hyphens, strip all chars except a-z/0-9/hyphens, truncate to 40 chars. If not unique in open-loops.json, append -2, -3.
+5. **Update tasks** by `_system/workflows/tasks.md`, closing before adding
 
-6. **Update action items** → append to `Meetings/action-items.md`
-
-   Then run `python3 _system/scripts/check-pronouns.py` on the files and folders you wrote, and fix every line it prints
+6. **Check pronouns**
+   Run `python3 _system/scripts/check-pronouns.py` on the files and folders you wrote, and fix every line it prints
 
 7. **Log in synthesis-log.json**
 
@@ -513,7 +439,7 @@ Context synthesis and probing question generation require reasoning.
 2. Load `1on1s/[Name]/CLAUDE.md`, `profile.md`, and `profile/preferences/1on1.md`. In `profile.md`, the sections above `## Evidence log` are the current picture. Read those, and open the Evidence log only for the history behind a claim
 3. Read `1on1s/[Name]/sessions/_index.md` → identify the 2 most recent sessions by date
 4. Read only those 2 summary files — do not open the full sessions/ directory (unless ready-note.md was missing)
-5. Filter `_system/data/open-loops.json` where context_person = [Name] (skip if already shown in ready-note)
+5. Run `python3 _system/scripts/tasks.py list [Name]`
 6. Check `Meetings/_index.md` for shared meetings in the last 2 weeks — read only those files
 
 7. Generate prep doc:
@@ -886,7 +812,7 @@ Determined by `_system/data/synthesis-log.json` preference_tuning section:
 2. Read synthesis-log for all files processed since last tuning run
 3. Identify patterns:
    - Which topics/themes appeared most in processed content?
-   - Which open loops were created most frequently? By whom?
+   - Which kinds of tasks come up most, and from whom?
    - What types of connections were made in the wiki?
    - Any topics consistently flagged as relevant that aren't in current filters?
 4. Draft targeted updates — one per module that needs changing:
@@ -962,32 +888,8 @@ d. After each page touched, append ONE line to `Knowledge/wiki/log.md`:
 ### Step 4.5: Project state
 For each meeting, 1on1 and note processed tonight, decide whether it moves a project in the `Projects/CLAUDE.md` table: a decision, a finished step, a new step, a blocker, a date, or a change of plan. If it does, update that project's `CLAUDE.md` by the update rules in `Projects/CLAUDE.md`, citing the summary. Most sources move nothing, so leave those projects alone.
 
-### Step 5.0: Pillar auto-tagging
-For each loop created or updated tonight where `pillar` is null:
-1. Read `PILLARS.md` — extract each pillar's name and keywords list
-2. Match loop title + project against each pillar's keywords (case-insensitive substring match)
-3. On single match: set `pillar` to that pillar's name
-4. On multiple matches: set `pillar` to the strongest match (most keyword hits)
-5. On no match: leave `pillar` as null — do not guess
-Loops with `pillar` already set are not re-tagged (preserve manual overrides).
-
-### Step 5: Open loop maintenance
-- Scan tonight's summaries for new commitments → append to open-loops.json with priority
-- For each new loop: generate `slug` — lowercase title, spaces to hyphens, strip all chars except a-z/0-9/hyphens, truncate to 40 chars. If not unique in open-loops.json, append -2, -3.
-- Flag loops where due_date < today and status = open or in-progress
-- Flag loops where status = open and opened_date > 14 days ago (no update)
-
-### Step 5.1: Deduplication pass
-For each loop created in Step 5 tonight:
-1. Compare against all existing open loops where `status` is `open` or `in-progress` and `canonical_id` is null
-2. Match if ALL of: semantic title similarity (same action, different wording counts) + (context_person matches or either is null) + (project matches or either is null)
-3. Two-phase check: Haiku extraction pass outputs a `match_candidate_id` field (or null) alongside the loop; Sonnet reasoning pass confirms or rejects before merging
-4. **On confirmed match:**
-   - Append tonight's source_file to matched loop's `source_files` array
-   - If tonight's extraction has an earlier due_date, update the canonical's due_date
-   - Mark tonight's new entry as `status: "merged"`, set `canonical_id` to the matched loop's ID
-5. **On no match:** leave as canonical (canonical_id: null)
-All workflows skip any loop where `status: "merged"` — only canonical entries are displayed or operated on.
+### Step 5: Tasks
+The per-file workflows already updated `TASKS.md`. Follow the Nightly section of `_system/workflows/tasks.md`.
 
 ### Step 5.2: Career evidence extraction
 For each 1on1 summary and meeting summary processed tonight:
@@ -1034,14 +936,13 @@ After all files are processed, refresh each `_index.md`:
 Never rewrite the full index — append or update only the rows that changed.
 
 ### Step 8.5: Rebuild ready notes
-For each person touched tonight (new session processed, open loop created/updated, or last contact changed):
+For each person touched tonight (new session processed, task added or finished, or last contact changed):
 1. Read current `1on1s/[Name]/ready-note.md` if it exists
 2. Extract the `<!-- MANUAL -->...<!-- END MANUAL -->` block — keep only the **last 15–30 lines** (trim oldest lines from the top if over 30; never drop below 15 if content exists)
 3. Rebuild ready-note.md using `_system/templates/1on1-ready-note.md`:
-   - Priority open loops: top 3–5 where context_person = Name, sorted overdue → critical → high; skip any loop where status = merged
+   - Open tasks: the first 5 lines of `python3 _system/scripts/tasks.py list [Name]`
    - Last session highlights: 2–3 bullets from the most recent summary
    - Session history: last 5 sessions (date + key topic + one-liner from summary)
-   - Recent action items: open items from last 2 sessions — resolve through canonical_id before rendering (if a loop has multiple source_files, show once with "(+N sources)" annotation)
 4. Re-insert the trimmed manual block verbatim between the `<!-- MANUAL -->` markers
 5. If no `ready-note.md` exists yet (new person folder), create it from template with empty manual section
 
@@ -1091,6 +992,7 @@ Goal: months from now, this vault can answer anything the user raised with Claud
    - About a project: it belongs in that project's `CLAUDE.md`, by the update rules in `Projects/CLAUDE.md`, and not in the wiki as well
    When a fact changed, search the vault for the old one and correct every page that still states it, including Open Questions in `HEARTBEAT.md`. Leave raw copies, summaries, `Inbox/` and `History` as they are.
    Cite the conversation: `(chat YYYY-MM-DD, first 8 characters of its id)`. What Claude said counts only if the user accepted it or asked for the research. Text the user pasted is a source to check, not their view.
+   A commitment, or something finished, goes to `TASKS.md` by `_system/workflows/tasks.md`, citing the conversation the same way. Plans the user only thought aloud about are `Suggested` or nothing
 4. For a correction, also follow "Send a correction to its cause" in `_system/workflows/wiki-remember.md`. Nobody is there to approve, so change nothing: add the proposal under `## Open` in `BACKLOG.md`, and one line under Open Questions in `HEARTBEAT.md` so the briefing shows it. Skip it if `BACKLOG.md` already has it. Propose a fix only when the mistake happened twice, broke a written rule, or cost real damage.
 5. If a conversation contradicts `GOALS.md`, `PILLARS.md` or the current focus, add a line under Open Questions in `HEARTBEAT.md`. Do not edit the user's goals, pillars or focus.
 6. Add one line to `Knowledge/wiki/log.md` per page touched. Never save passwords, keys or account numbers.
@@ -1171,7 +1073,7 @@ If calendar source = google:
 If calendar source = apple:
   - Use macOS Calendar MCP or ask: "Please paste your calendar for this week"
 If calendar source = none:
-  - Skip to Step 4 — surface loops only
+  - Skip to Step 4 — show focus tasks only
 
 ## Step 3: Flag meetings needing prep
 For each meeting with attendee count >= large_meeting_threshold OR duration >= 60 min:
@@ -1179,18 +1081,13 @@ For each meeting with attendee count >= large_meeting_threshold OR duration >= 6
 2. Check `Meetings/_index.md` for an existing notes file for this meeting → "Notes exist"
 3. Otherwise → "No prep — consider `/personal-os-1on1-prep [name]`"
 
-## Step 4: Surface focus-required loops
-- Read `_system/data/open-loops.json`
-- Filter: canonical loops (canonical_id = null) where `requires_focus` = true AND status = open or in-progress
-- Sort: overdue → due this week → critical → high
-- Display: title, pillar, priority, days open, due date
+## Step 4: Surface focus work
+Run `python3 _system/scripts/tasks.py list '!focus'`. It is already sorted.
 
 ## Step 5: Suggest focus blocks
-For each requires_focus loop (top 3 only):
-- If calendar available: identify the next open morning slot ≥ [focus_block_length] minutes in the next [days_ahead] days
-  - Suggest: "Block [DAY] [TIME] for '[loop title]'"
-- If no calendar: suggest "Consider blocking [focus_block_length] min before [due_date] for '[loop title]'"
-- If no due date: suggest "Consider scheduling 90 min this week for '[loop title]'"
+For the top 3:
+- If calendar available: identify the next open morning slot ≥ [focus_block_length] minutes in the next [days_ahead] days, and suggest "Block [DAY] [TIME] for '[task]'"
+- If no calendar: suggest "Consider blocking [focus_block_length] min before [due date] for '[task]'", or "this week" with no due date
 
 ## Step 6: Generate and save week-ahead brief
 
@@ -1207,14 +1104,14 @@ Save output to `_system/briefings/week-ahead-YYYY-MM-DD.md` (YYYY-MM-DD = Sunday
 [Omit if all meetings have prep ready]
 
 ### Focus work this week
-[requires_focus loops with suggested time blocks]
-[Omit if no requires_focus loops]
+[`!focus` tasks with suggested time blocks]
+[Omit if there are none]
 
 ### Week theme
 [One sentence: what does this week need to go well for the 30/60/90 goals to stay on track]
 
 ---
-*Update a loop? `/personal-os-open-loops` | Run 1on1 prep? `/personal-os-1on1-prep [name]`*
+*Change a task? `/personal-os-tasks` | Run 1on1 prep? `/personal-os-1on1-prep [name]`*
 
 ## Telegram delivery (optional)
 If a user is in the conversation, ask after saving: "Should I send this to Telegram?" Otherwise leave the question out.
@@ -1353,7 +1250,7 @@ The system does not write anything without explicit user confirmation.
    - Strategic framing or reasoning that should be traceable later
    - Corrections: something you got wrong, or a workflow, command, skill or script that caused trouble
    
-   **Exclude:** action items (those go to open-loops.json), routine task outputs (already in summaries), things already in a session summary file, ephemeral context that won't matter next month.
+   **Exclude:** tasks (those go to `TASKS.md`), routine task outputs (already in summaries), things already in a session summary file, ephemeral context that won't matter next month.
 
 2. **Propose 1–3 items to file**
    For each item:
@@ -1448,8 +1345,7 @@ Load only what exists — skip gracefully if files are missing.
 Do not error on missing files; omit that context type.
 
 For all meeting types:
-- Open loops: read _system/data/open-loops.json — filter where context_person matches
-  any attendee name (case-insensitive). Skip if file missing.
+- Tasks: run `python3 _system/scripts/tasks.py list [attendee]` for each attendee
 - Decisions: read _system/data/decisions.json — filter where date >= 30 days ago
   AND any attendee appears in made_by field. Skip if file missing.
 - Wiki: read Knowledge/wiki/_index.md — identify pages where concept column
@@ -1484,8 +1380,8 @@ Brevity rules — enforce strictly:
 
 **1on1 (direct report)**
 Pull from ready-note if it exists:
-- Their open commitments to you (open loops, owner = them)
-- Your open commitments to them (open loops, owner = the vault owner, named in the root `CLAUDE.md`)
+- What they owe you (their tasks under `Waiting on others`)
+- What you owe them (your tasks that name them)
 - One probing question not yet asked
 
 **Cross-functional / executive**

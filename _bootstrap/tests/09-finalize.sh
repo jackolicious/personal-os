@@ -54,8 +54,6 @@ phase_present 'CLAUDE.md files' \
   "CLAUDE.md count check present"
 phase_present 'synthesis-log.json' \
   "synthesis-log.json validation present"
-phase_present 'open-loops.json' \
-  "open-loops.json validation present"
 phase_present 'command files' \
   "Command files count check present"
 phase_present 'workflow files' \
@@ -66,12 +64,6 @@ phase_present 'bash -n run-nightly.sh' \
   "run-nightly.sh executable/startup check present"
 phase_present 'PILLARS.md' \
   "PILLARS.md content check present"
-
-phase_present 'Gmail\|gmail\|acknowledgment loop\|acknowledgment' \
-  "Gmail optional integration mentioned in setup checklist"
-
-phase_present 'user_email\|briefing\.md.*email\|email.*briefing\.md' \
-  "user_email fill-in confirmed in setup checklist"
 
 # --- Cleanup: save design rationale ---
 phase_present 'Knowledge/wiki/system-design.md' \
