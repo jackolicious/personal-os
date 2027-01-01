@@ -9,9 +9,6 @@ Inbox/_archive/
 1on1s/
 Meetings/
 Projects/
-Projects/product-strategy/
-Projects/product-strategy/inputs/
-Projects/product-strategy/drafts/
 Decisions/
 Knowledge/
 Knowledge/annotated/
