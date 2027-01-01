@@ -163,7 +163,6 @@ Nightly synthesis updates these after processing each file (see Step 7).
 ```markdown
 | Name | Last session | Sessions | Open loops | Last contact | Folder |
 |------|-------------|----------|------------|--------------|--------|
-| Alice | 2026-04-28 | 14 | 3 | 2026-04-28 | 1on1s/Alice/ |
 ```
 
 **`1on1s/[Name]/sessions/_index.md`** — one row per session:
@@ -177,28 +176,25 @@ Nightly synthesis updates these after processing each file (see Step 7).
 ```markdown
 | Page | Concepts | Sources | Last updated |
 |------|----------|---------|--------------|
-| product-strategy.md | roadmap, prioritization | 8 | 2026-04-28 |
 ```
 
 **`Meetings/_index.md`** — one row per meeting:
 ```markdown
 | Date | Title | Type | Participants | Action items | Processed |
 |------|-------|------|--------------|--------------|-----------|
-| 2026-04-28 | All-Hands | team | 12 | 2 | yes |
 ```
 
 **`Knowledge/annotated/_index.md`** — one row per annotated source, append-only:
 ```markdown
 | Source | Type | Key concepts | Filed |
 |--------|------|--------------|-------|
-| product-strategy-frameworks.md | url | roadmap, prioritization | 2026-04-28 |
 ```
 Type values: `note` | `pdf` | `url` (mirrors the `source_type:` field in each annotation).
 
 Rule: if a workflow needs to know what's in a directory, it reads `_index.md` first.
 It only opens individual files when it knows specifically which ones it needs.
 
-**`Inbox/_index.md`** — one row per file dropped in Inbox/, append-only:
+The Phase 1 `Inbox/_index.md` takes one row per file dropped in Inbox/, append-only. Examples:
 ```markdown
 | File | Type | Status | Added |
 |------|------|--------|-------|
@@ -212,5 +208,8 @@ Statuses: `pending` → `processed` (or `flagged` for unrouted)
 
 The nightly shell step adds new files with Type `unknown` and Status `pending`. Pass 1 updates both Type and Status after processing.
 
-Create empty `_index.md` files in: `1on1s/`, `Meetings/`, `Knowledge/wiki/`, `Knowledge/annotated/`, `Interviews/`.
-`Inbox/_index.md` and `Inbox/_unrouted.md` are created in Phase 1 with their initial content.
+**`Interviews/_index.md`**, one row per role:
+```markdown
+| Role | Company | Stage | Status | Opened |
+|------|---------|-------|--------|--------|
+```

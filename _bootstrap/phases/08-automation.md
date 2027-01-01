@@ -10,6 +10,8 @@ failed attempt that the retry logic below recovers from.
 macOS ships no `timeout(1)`, so this prefers coreutils `timeout`/`gtimeout` when present and
 falls back to a perl alarm shim, which is always available at `/usr/bin/perl`.
 
+**`_system/scripts/with-timeout.sh`**
+
 ```bash
 #!/usr/bin/env bash
 # Portable command timeout for the nightly loop.
@@ -1067,6 +1069,8 @@ if __name__ == "__main__":
 
 ## Step 1: Create `run-nightly.sh`
 
+**`run-nightly.sh`**
+
 ```bash
 #!/bin/bash
 # Personal OS, persistent automation loop
@@ -1751,8 +1755,11 @@ echo "memory: stopped after $MAX_BATCHES batches, the rest waits for tomorrow."
 
 ## Step 2: Write vault operational permissions
 
-Create `.claude/settings.json` with this content so automated `claude --print` calls
-(nightly synthesis, daily briefing) do not prompt for tool approvals:
+The overnight `claude --print` calls cannot ask for approval, so this allows what they need: reading and
+writing in the vault, and the vault's own scripts. The hooks are the session-start health check
+(Step 1c) and the prose guard (Step 2b).
+
+**`.claude/settings.json`**
 
 ```json
 {
@@ -1761,8 +1768,8 @@ Create `.claude/settings.json` with this content so automated `claude --print` c
       "Read(*)",
       "Write(*)",
       "Edit(*)",
-      "Bash(python3 _system/scripts/check-focus.py)",
-      "Bash(python3 _system/scripts/memory.py *)",
+      "Bash(python3 _system/scripts/*)",
+      "Bash(bash _system/scripts/notify-enqueue.sh *)",
       "Bash(find *)",
       "Bash(ls *)",
       "Bash(mv *)",
@@ -1781,10 +1788,34 @@ Create `.claude/settings.json` with this content so automated `claude --print` c
       "mcp__claude_ai_Gmail__create_label",
       "mcp__claude_ai_Gmail__list_labels"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/_system/scripts/memory.py check --hook",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-em-dashes.sh"
+          }
+        ]
+      }
+    ]
   }
 }
 ```
-
 
 ## Step 2b: Install the prose guard hook
 
@@ -1792,7 +1823,7 @@ The vault's writing rules (Phase 3, `profile/preferences/communication.md`) ban 
 stated in prose is followed when convenient. Install a `PreToolUse` hook so a Write or Edit that
 introduces an em dash is blocked and retried.
 
-Create `.claude/hooks/no-em-dashes.sh`:
+**`.claude/hooks/no-em-dashes.sh`**
 
 ```bash
 #!/bin/bash
@@ -1850,57 +1881,6 @@ MSG
 esac
 
 exit 0
-```
-
-Make it executable:
-
-```bash
-chmod +x .claude/hooks/no-em-dashes.sh
-```
-
-Then merge a `hooks` block into `.claude/settings.json`. Write ONE object holding both keys.
-Appending a second `{ ... }` produces invalid JSON, and replacing the file with a hooks-only
-object drops the `permissions` block Step 2 just wrote, which silently breaks the headless
-`claude --print` calls the nightly loop makes:
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "Read(*)", "Write(*)", "Edit(*)",
-      "Bash(python3 _system/scripts/check-focus.py)",
-      "Bash(python3 _system/scripts/memory.py *)",
-      "Bash(find *)", "Bash(ls *)", "Bash(mv *)", "Bash(mkdir *)",
-      "Bash(markitdown *)", "Bash(md5 *)", "Bash(md5sum *)",
-      "Bash(cat *)", "Bash(grep *)", "Bash(date *)"
-    ]
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "startup",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/_system/scripts/memory.py check --hook",
-            "timeout": 15
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Write|Edit|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-em-dashes.sh"
-          }
-        ]
-      }
-    ]
-  }
-}
 ```
 
 **Quote `$CLAUDE_PROJECT_DIR`.** This is not cosmetic. Most vaults live on a path with a space in

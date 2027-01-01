@@ -155,7 +155,7 @@ calls = re.findall(r"claude --model [^\n]*", loop)
 check(calls and all("--no-session-persistence" in c for c in calls), "no loop call saves a conversation")
 check("export PERSONAL_OS_LOOP=1" in loop and "memory-pass.sh" in loop, "the loop runs the pass and silences the hook")
 snippets = [json.loads(b) for b in re.findall(r"```json\n(.*?)```", p8, re.S) if '"permissions"' in b]
-check(all("Bash(python3 _system/scripts/memory.py *)" in s["permissions"]["allow"] for s in snippets), "settings allow the script")
+check(all("Bash(python3 _system/scripts/*)" in s["permissions"]["allow"] for s in snippets), "settings allow the script")
 hooks = [h["command"] for s in snippets for g in s.get("hooks", {}).get("SessionStart", []) for h in g["hooks"]]
 check(len(hooks) == 1, "settings install one session-start hook")
 v = Vault(); v.age(5)

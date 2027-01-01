@@ -102,7 +102,7 @@ After completing all phases, run these checks:
 2. `cat _system/data/synthesis-log.json` — should be valid JSON with empty processed_files
 3. `cat _system/data/open-loops.json` — should be valid JSON with empty loops array
 4. `ls .claude/commands/` — should show 20 command files (including personal-os-brief.md, personal-os-decide.md, and personal-os-forget.md)
-5. `ls _system/workflows/` — should show 19 workflow files (including brief.md and decision-record.md)
+5. `ls _system/workflows/` — should show 20 workflow files and a CLAUDE.md (including brief.md and decision-record.md)
 6. `ls profile/preferences/` — should show 7 files: synthesis.md, communication.md, briefing.md, writing-style.md, decisions.md, 1on1.md, knowledge.md (plus calendar.md when calendar integration is configured)
 7. `bash -n run-nightly.sh` prints nothing, and `bash _system/scripts/automation.sh status` matches the interview answer. Do not start the loop by hand, a second copy would do the work twice
 8. `cat PILLARS.md` — should show 4–6 pillar sections with keywords
