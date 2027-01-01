@@ -76,6 +76,7 @@ Extract/triage: `claude-haiku-4-5` | Synthesize/draft: `claude-sonnet-5`
 - Never modify files in `Knowledge/annotated/` or `Inbox/transcripts/`
 - Open loops are append only. Archive them, do not delete them
 - Wiki pages state what is true now. When something changes, rewrite the statement and move the old one to `History` with its date. Never delete a page. Person profiles follow `1on1s/CLAUDE.md` instead: a rewritten, cited current picture above an append-only Evidence log
+- **Pronouns:** use "they" until `People/pronouns.md` has someone's. When they or the vault owner state them, save them there and correct the pages that got it wrong
 - A real call (deal, price, scope, hire, org move, vendor, commitment) gets a decision record via `/personal-os-decide`, with exactly one accountable approver and the logged why
 - Load `profile/preferences/synthesis.md` for any briefing or synthesis. Workflows load their own specific preference module
 - `_system/` is managed by automation, do not edit files there directly
@@ -372,6 +373,11 @@ Use `_system/templates/wiki-page.md`. Pages live in `wiki/concepts/`, `wiki/mark
 ## Files
 - `team.md` — direct reports and key relationships
 - `stakeholders.md` — cross-functional map
+- `pronouns.md` — pronouns someone has stated, for anyone in the vault
+
+## Pronouns
+- Look in `pronouns.md` before writing he or she about anyone. Not listed means "they". A name, a role or a voice is not evidence, and neither is a transcript where someone else guessed
+- When the person or the vault owner states or corrects them, add or update the row, then fix current pages: profiles, projects, wiki pages, open loops. Leave raw copies and evidence logs as they are
 
 ## Stakeholder entry format
 ### [Name]

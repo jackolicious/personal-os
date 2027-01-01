@@ -100,6 +100,13 @@ check("YYYY-MM-DD-raw.md" in notes and "Never overwrite a raw copy" in notes, "t
 check('"owner"' in (vault / "_system/data/CLAUDE.md").read_text() and "_system/data/CLAUDE.md" in notes, "the entry formats are installed where workflows can read them")
 torn = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"^(<{7} |={7}$|>{7} )", p.read_text(errors="replace"), re.M)]
 check(not torn, f"no installed file holds a merge conflict {torn or ''}")
+check((vault / "People/pronouns.md").exists() and "People/pronouns.md" in (vault / "CLAUDE.md").read_text(), "stated pronouns have a home, and the root rules point to it")
+(vault / "People/pronouns.md").write_text("| Name | Pronouns | Source |\n|---|---|---|\n| Ana Li | she/her | Ana |\n")
+def guessed(text):
+    (home / "n.md").write_text(text)
+    return subprocess.run(["python3", str(vault / "_system/scripts/check-pronouns.py"), str(home / "n.md")], capture_output=True, text=True).returncode
+check([guessed(t) for t in ("Ana said she will", "Ana said he will", "Devon said he will", "Devon said they will")] == [0, 1, 1, 0],
+      "a he or she with no stated pronouns behind it is reported")
 named = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"\bJack\b", p.read_text(errors="replace"))]
 check(not named, f"nothing installed names the framework's author {named or ''}")
 mine = home / "mine"; mine.mkdir(); (mine / "GOALS.md").write_text("my goals")

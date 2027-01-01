@@ -499,7 +499,6 @@ Active count: 0
 
 **Role:** [Title] at [Org, if any]
 **Relationship:** [as you name it: direct report, peer, manager, customer, mentor, friend, family, ...]
-**Pronouns:** [only if stated]
 **Contact:** [email, handle, or phone, if you keep one]
 **Timezone:** [if known]
 
@@ -586,6 +585,17 @@ last_updated: {{DATE}}
 # Team
 
 <!-- One entry per direct report, in the format from People/CLAUDE.md -->
+```
+
+### `People/pronouns.md`
+
+```markdown
+# Pronouns
+
+Only what the person or the vault owner has stated. "My wife" or "my son" counts. Anyone not listed is "they".
+
+| Name | Pronouns | Source |
+|------|----------|--------|
 ```
 
 ### `People/stakeholders.md`
