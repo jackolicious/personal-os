@@ -23,7 +23,7 @@ Get the second clinic lease signed without rushing the build-out.
 - **Second clinic scheduler role definition** (for Ines Okafor), due 2027-01-15, flagged as needing focus time. Ines is waiting on this to know if her growth ask goes anywhere.
 
 ### Relationship health
-- Devon Park (direct report): no last-contact date ever logged. He's also the owner of a loop due in 6 days.
+- Devon Park (direct report): no last-contact date ever logged. Devon also owns a loop due in 6 days.
 - Ines Okafor: last contact 2026-12-31, current.
 
 ### Pattern emerging
