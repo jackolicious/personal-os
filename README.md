@@ -35,7 +35,7 @@ All three run inside `run-nightly.sh`. **Required Mac setting:** System Settings
 
 | Command | What it does |
 |---------|-------------|
-| `/personal-os-remember` | Tell the system something important — a decision, a commitment, a relationship note — and it files it correctly |
+| `/personal-os-remember` | Tell the system something important — a decision, a commitment, a relationship note — and it files it correctly. Corrections become proposed fixes to the workflow or setting that caused them |
 | `/personal-os-open-loops [filter]` | Review commitments filtered by person, project, priority, or staleness |
 | `/personal-os-1on1-prep [name]` | Pre-read with open loops, last sessions, and a probing question you haven't asked yet |
 | `/personal-os-week-ahead` | Run the week-ahead review any time, not just Sunday |
