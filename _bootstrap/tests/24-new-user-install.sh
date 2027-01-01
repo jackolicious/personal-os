@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 echo "=== 24-new-user-install ==="
 python3 - "$ROOT" <<'PY'
-import os, plistlib, re, subprocess, sys, tempfile
+import fnmatch, json, os, plistlib, re, subprocess, sys, tempfile
 from pathlib import Path
 
 root = Path(sys.argv[1])
@@ -35,10 +35,10 @@ boot = vault / "_bootstrap"
 pointer = (vault / "personal-os-bootstrap.md").read_text() if r.returncode == 0 else ""
 check("_bootstrap/README.md" in pointer and (boot / "README.md").exists(), "the starting note points at a file that was copied")
 guide = (boot / "README.md").read_text() if (boot / "README.md").exists() else ""
-wanted = re.findall(r"^\| \d \| `([\w-]+\.md)`", guide, re.M)
+wanted = re.findall(r"^\| `([\w-]+\.md)`", guide, re.M)
 have = sorted(p.name for p in (boot / "phases").glob("*.md")) if boot.exists() else []
 check(len(wanted) == 10 and wanted == have, "the guide lists exactly the phases that were copied")
-check(not (boot / "tests").exists() and not (vault / "setup.sh").exists() and not (vault / ".gitignore").exists(),
+check(not (boot / "tests").exists() and not (vault / "setup.sh").exists() and "Knowledge/" not in (vault / ".gitignore").read_text(),
       "developer files and the repo's own ignore list stay out of the vault")
 check(not (home / "Library").exists() and not (home / "launchctl-calls").exists(), "setup starts nothing in the background")
 last = r.stdout.strip().splitlines()[-1].strip() if r.stdout.strip() else "false"
@@ -54,7 +54,40 @@ check(run("bash", root / "setup.sh", inside).returncode != 0 and not inside.exis
 
 # --- The install order ----------------------------------------------------------------
 steps = guide.split("# Bootstrap\n")[-1]
-check("00-interview.md` yourself" in steps and steps.index("00-interview") < steps.index("phases 1 to 8"), "the interview runs first, in the conversation")
+check("00-interview.md` yourself" in steps and steps.index("00-interview") < steps.index("**Personalize.**"), "the interview runs first, in the conversation")
+named = [p for p in re.findall(r"`([\w./-]+\.(?:md|json|sh))`", steps.split("**Personalize.**")[-1]) if "/" in p or p.isupper()]
+check(named and all((vault / p).exists() for p in named), "every file Claude is told to fill in exists")
+
+# --- The files setup wrote -----------------------------------------------------------------
+sys.path.insert(0, str(root / "_bootstrap"))
+import importlib.util
+spec = importlib.util.spec_from_file_location("write_files", root / "_bootstrap/write-files.py")
+writer = importlib.util.module_from_spec(spec); sys.dont_write_bytecode = True; spec.loader.exec_module(writer)
+shipped = writer.files(root / "_bootstrap/phases")
+marks = {m for p in (root / "_bootstrap/phases").glob("0[1-8]*.md") for l in p.read_text().splitlines() if (m := (writer.MARK.match(l) or [None, None])[1])}
+absent = sorted(m for m in marks if "[" not in m and m not in writer.SKIP and m not in shipped)
+check(not absent, f"every file a phase names has content {absent or ''}")
+commands = list((vault / ".claude/commands").glob("*.md"))
+asked = {w for c in commands for w in re.findall(r"_system/workflows/[\w-]+\.md", c.read_text())}
+check(len(commands) == 20 and all((vault / w).exists() for w in asked), "every command's workflow is installed")
+check("## Step 4: Log" in (vault / "_system/workflows/cascade.md").read_text(), "a workflow with nested code blocks is installed whole")
+fences = [p.name for p in vault.rglob("*.md") if "_bootstrap" not in p.parts and p.name != "personal-os-bootstrap.md" and len(re.findall(r"^\s*```", p.read_text(), re.M)) % 2]
+check(not fences, f"no installed file ends mid-block {fences or ''}")
+rows = [p for p in vault.rglob("_index.md") if re.search(r"^\| .*20\d\d-", p.read_text(), re.M)]
+check(not rows, "the indexes start empty, with no example rows")
+allow = json.loads((vault / ".claude/settings.json").read_text())["permissions"]["allow"]
+used = {c for p in (vault / "_system/workflows").glob("*.md") for c in re.findall(r"(?:python3|bash) _system/scripts/[\w-]+\.\w+", p.read_text())}
+ok = lambda c: any(fnmatch.fnmatch(c, a[5:-1]) or fnmatch.fnmatch(c + " ", a[5:-1]) for a in allow if a.startswith("Bash("))
+check(used and all(ok(c) for c in used), f"overnight runs may use every script the workflows call {sorted(c for c in used if not ok(c)) or ''}")
+bad = [p.name for p in [vault / "run-nightly.sh", *vault.glob("_system/scripts/*.sh"), *vault.glob(".claude/hooks/*.sh")]
+       if run("bash", "-n", p).returncode or not os.access(p, os.X_OK)]
+check(not bad and (vault / "run-nightly.sh").exists(), "every shell script parses and is executable")
+check(run(sys.executable, "_system/scripts/memory.py", "check", cwd=vault).stdout == "ok\n", "a new vault reports itself healthy")
+named = [p.name for p in vault.rglob("*") if p.is_file() and re.search(r"\bJack\b", p.read_text(errors="replace"))]
+check(not named, f"nothing installed names the framework's author {named or ''}")
+mine = home / "mine"; mine.mkdir(); (mine / "GOALS.md").write_text("my goals")
+r = run("bash", root / "setup.sh", stdin=f"{mine}\ny\n")
+check(r.returncode == 0 and (mine / "GOALS.md").read_text() == "my goals" and "kept your existing: GOALS.md" in r.stdout, "existing files are kept, and named")
 check("setup.sh` is in" in steps and "setup.sh` is in" in pointer, "the install refuses to run in the public clone")
 
 # --- The background job -----------------------------------------------------------------
@@ -62,10 +95,9 @@ p8 = (root / "_bootstrap/phases/08-automation.md").read_text()
 def script(mark):
     found = [b for b in re.findall(r"```bash\n(#!.*?\n)```\n", p8, re.S) if mark in b]
     return found[0] if len(found) == 1 else "exit 9\n"
-(vault / "_system/scripts").mkdir(parents=True)
-(vault / "_system/scripts/automation.sh").write_text(script("Turn the nightly background job"))
 auto = lambda verb: run("bash", "_system/scripts/automation.sh", verb, cwd=vault)
 plist = home / "Library/LaunchAgents/com.personalos.loop.plist"
+(vault / "run-nightly.sh").unlink()
 check(auto("on").returncode != 0 and not plist.exists(), "the job refuses to start before the install is finished")
 (vault / "run-nightly.sh").write_text("#!/bin/bash\n")
 r = auto("on")

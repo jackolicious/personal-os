@@ -220,7 +220,7 @@ If yes, post the briefing to the configured Telegram chat.
 
 ### `_system/workflows/cascade.md`
 
-```markdown
+````markdown
 # Cascade Workflow
 
 ## Model: Sonnet
@@ -290,7 +290,7 @@ Ask which audiences to activate this week.
 - Save to `Meetings/YYYY-MM-DD-cascade.md`
 - Update `HEARTBEAT.md` Last Cascade Sent date
 - Archive any open loops that were resolved this week
-```
+````
 
 ### `_system/workflows/meeting-notes.md`
 
@@ -642,7 +642,7 @@ decision log. The prior call and its why stay in the file.
 
 ### `_system/workflows/brief.md`
 
-```markdown
+````markdown
 # Brief Workflow
 
 ## Model: Sonnet
@@ -854,7 +854,7 @@ reader stops on.
   only the owner's own utterances become their commitments or positions. See `Inbox/CLAUDE.md`.
 - **Self-check the grammar rules before handing over.** A PreToolUse hook does not fire in a
   background session, so run `voice-lint.py` on your own output.
-```
+````
 
 ### `_system/workflows/preference-tuning.md`
 
@@ -1382,7 +1382,7 @@ The system does not write anything without explicit user confirmation.
 
 ### `_system/workflows/meeting-prep.md`
 
-```markdown
+````markdown
 # Meeting Prep Workflow
 
 ## Model: Sonnet
@@ -1425,10 +1425,10 @@ Evaluate rules in this order — first match wins:
 
 1. executive: any attendee title contains CEO, CFO, CTO, COO, President, VP of Engineering,
    VP of Product; OR attendee is flagged as C-suite in People/stakeholders.md
-2. 1on1: exactly 2 attendees (including Jack)
+2. 1on1: exactly 2 attendees (including the vault owner)
 3. team: title (case-insensitive) contains "standup", "all-hands", "team sync",
    "sprint review", "sprint retro", "all hands"
-4. external: at least one attendee email domain differs from Jack's domain
+4. external: at least one attendee email domain differs from the vault owner's domain
 5. cross-functional: 3+ attendees, all internal (same email domain)
 6. unknown: none of the above
 
@@ -1475,7 +1475,7 @@ Brevity rules — enforce strictly:
 **1on1 (direct report)**
 Pull from ready-note if it exists:
 - Their open commitments to you (open loops, owner = them)
-- Your open commitments to them (open loops, owner = Jack)
+- Your open commitments to them (open loops, owner = the vault owner, named in the root `CLAUDE.md`)
 - One probing question not yet asked
 
 **Cross-functional / executive**
@@ -1506,10 +1506,9 @@ Create Meetings/prep/ if it doesn't exist. Overwrite if file already exists.
 
 Print one line per prep doc: PREP: Meetings/prep/[filename]
 If no calendar: print NO_CALENDAR
+````
 
----
-
-## `_system/workflows/ghostwriter-init.md`
+### `_system/workflows/ghostwriter-init.md`
 
 ```markdown
 # Ghostwriter Init Workflow
@@ -1557,7 +1556,6 @@ Requirements:
 
 Output: "Style guide written to Knowledge/writing/style-guide.md"
 ```
-```
 
 ### `_system/workflows/ghostwriter.md`
 
@@ -1567,7 +1565,7 @@ Output: "Style guide written to Knowledge/writing/style-guide.md"
 ## Model: Sonnet
 
 ## Trigger
-Proactively when Jack asks to write, draft, compose, or polish any content.
+Proactively when the vault owner asks to write, draft, compose, or polish any content.
 Explicitly via `/personal-os-ghostwriter`.
 
 ---

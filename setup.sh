@@ -1,5 +1,5 @@
 #!/bin/bash
-# Personal OS setup. Creates a new folder for your vault and puts the installer in it.
+# Personal OS setup. Creates your vault in a new folder. Claude then interviews you and fills it in.
 #
 #   bash setup.sh                asks where the vault should go
 #   bash setup.sh PATH           no questions, PATH must be new or empty
@@ -40,7 +40,7 @@ esac
 if [ -d "$VAULT_PATH" ] && [ -n "$(ls -A "$VAULT_PATH")" ]; then
   echo
   warn "$VAULT_PATH already has files in it."
-  echo "       Your notes will not be touched, but a CLAUDE.md, GOALS.md or .gitignore there may be replaced."
+  echo "       Nothing there is replaced, so an existing CLAUDE.md would stay and Personal OS would miss its own."
   echo "       A new, empty folder is safer."
   [ "$#" -gt 0 ] && exit 1
   printf 'Continue anyway? [y/N]: '
@@ -52,9 +52,11 @@ mkdir -p "$VAULT_PATH/_bootstrap"
 cp "$SCRIPT_DIR/personal-os-bootstrap.md" "$VAULT_PATH/"
 cp "$SCRIPT_DIR/_bootstrap/"{README.md,context.md,archive.sh} "$VAULT_PATH/_bootstrap/"
 cp -R "$SCRIPT_DIR/_bootstrap/phases" "$VAULT_PATH/_bootstrap/"
-ok "Installer copied to $VAULT_PATH"
+cp "$SCRIPT_DIR/_bootstrap/write-files.py" "$VAULT_PATH/_bootstrap/"
+python3 "$VAULT_PATH/_bootstrap/write-files.py" "$VAULT_PATH" | sed 's/^/  [ok] /'
+ok "Vault created at $VAULT_PATH"
 
 echo
-echo "Next, run this. It starts with a short interview and takes about 20 minutes:"
+echo "Next, run this. It starts with a short interview:"
 echo
 echo "  cd \"$VAULT_PATH\" && claude \"Read personal-os-bootstrap.md and follow it\""

@@ -58,7 +58,7 @@ brief = p6.split("### `_system/workflows/daily-briefing.md`")[1].split("### `_sy
 cmd = "python3 _system/scripts/check-focus.py"
 check(cmd in brief, "the daily briefing runs the check")
 allow = [json.loads(b)["permissions"]["allow"] for b in re.findall(r"```json\n(.*?)```", p8, re.S) if '"permissions"' in b]
-check(len(allow) >= 2 and all(f"Bash({cmd})" in a for a in allow), "every settings snippet lets the headless briefing run it")
+check(len(allow) == 1 and "Bash(python3 _system/scripts/*)" in allow[0], "the one settings block lets the headless briefing run it")
 
 print(f"\nResults: {counts[True]} passed, {counts[False]} failed")
 sys.exit(1 if counts[False] else 0)

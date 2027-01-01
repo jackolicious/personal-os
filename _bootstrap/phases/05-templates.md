@@ -3,7 +3,7 @@ _Depends on: Phase 1 (directories must exist)_
 
 ## Preference modules
 
-Read `_bootstrap/interview-answers.md` before creating these files — use the answers to pre-fill each module.
+Claude fills these in from `_bootstrap/interview-answers.md`.
 
 ### `profile/preferences/synthesis.md`
 
@@ -576,4 +576,20 @@ last_updated: {{DATE}}
 
 ## History
 <!-- Old statements, dated, moved here by nightly synthesis and /personal-os-remember when they stop being true -->
+```
+
+### `People/team.md`
+
+```markdown
+# Team
+
+<!-- One entry per direct report, in the format from People/CLAUDE.md -->
+```
+
+### `People/stakeholders.md`
+
+```markdown
+# Stakeholders
+
+<!-- One entry per person, in the format from People/CLAUDE.md -->
 ```

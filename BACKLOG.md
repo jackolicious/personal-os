@@ -17,7 +17,7 @@ EXO_DONE mailto mechanism. Tapping a link on mobile sends a self-email; Step 0 o
 Extend 1on1 prep to all calendar meetings. Proactive trigger (before meetings start or in daily briefing). Connection-agnostic calendar scanning with graceful degradation.
 
 ### B. Ghostwriter + content pipeline [NEXT]
-Write in Jack's voice for Slack posts, cascade drafts, PRDs, external comms. Includes writing style capture and humanizer (remove AI traces). Reference: existing `humanizer` skill in superpowers.
+Write in the vault owner's voice for Slack posts, cascade drafts, PRDs, external comms. Includes writing style capture and humanizer (remove AI traces). Reference: existing `humanizer` skill in superpowers.
 
 ---
 

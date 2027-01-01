@@ -274,7 +274,7 @@ Follow _system/workflows/wiki-query.md exactly.
 ### `.claude/commands/personal-os-ghostwriter-init.md`
 
 ```markdown
-Synthesize Jack's writing style guide from samples.
+Synthesize your writing style guide from samples.
 
 Run once after setup to generate Knowledge/writing/style-guide.md.
 Re-run whenever Knowledge/writing/samples.md changes.
@@ -285,7 +285,7 @@ Follow _system/workflows/ghostwriter-init.md exactly.
 ### `.claude/commands/personal-os-ghostwriter.md`
 
 ```markdown
-Write in Jack's voice. Use proactively whenever Jack asks to write, draft, compose, or polish any communication: Slack posts, cascades, PRDs, emails, external comms. Trigger on: "draft a...", "write a...", "help me write...", "polish this...", "rewrite this...", or any writing request.
+Write in the vault owner's voice. Use proactively whenever they ask to write, draft, compose, or polish any communication: Slack posts, cascades, PRDs, emails, external comms. Trigger on: "draft a...", "write a...", "help me write...", "polish this...", "rewrite this...", or any writing request.
 
 $ARGUMENTS may contain a prompt to draft from or text to polish.
 
