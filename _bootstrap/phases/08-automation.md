@@ -1242,6 +1242,8 @@ while true; do
           "Read _system/data/synthesis-log.json and Inbox/_index.md.
 Output one file path per line for each file where Status=pending and not already in synthesis-log. No other text." \
           > "$QUEUE" 2>> "$LOG"; then
+          # Oldest meeting first, by the date in the name, so a later one can close what an earlier one opened.
+          awk -F/ '{ print $NF "\t" $0 }' "$QUEUE" | sort | cut -f2- > "$QUEUE.sorted" && mv "$QUEUE.sorted" "$QUEUE"
           date > "$VAULT_DIR/_system/logs/.pass-queue-done-$TODAY"
         fi
       fi
@@ -1335,10 +1337,16 @@ Per-file extraction (Steps 1-3) is already complete for tonight. Stop." || true
 
       echo "$(date): Generating daily briefing (attempt $((brief_att + 1))/3)..." | tee -a "$LOG"
       if with_timeout "$PASS_TIMEOUT" claude --model claude-sonnet-5 --print --no-session-persistence \
-        "$(cat "$VAULT_DIR/.claude/commands/personal-os-daily-briefing.md")" \
+        "$(cat "$VAULT_DIR/.claude/commands/personal-os-daily-briefing.md")
+
+This is the overnight run. Nobody can answer, so ask nothing. Start with the title and end with the last section. Add no comments of your own before or after." \
         > "$BRIEF_FILE.partial" 2>> "$LOG"; then
         # Write the real path only on success, so a timeout leaves no half-written briefing
         # that the `[ ! -f ]` guard above would then treat as today's finished work.
+        # Drop anything said before the title.
+        if grep '^# ' "$BRIEF_FILE.partial" >/dev/null; then
+          sed -n '/^# /,$p' "$BRIEF_FILE.partial" > "$BRIEF_FILE.clean" && mv "$BRIEF_FILE.clean" "$BRIEF_FILE.partial"
+        fi
         mv "$BRIEF_FILE.partial" "$BRIEF_FILE"
         bash "$VAULT_DIR/_system/scripts/notify-enqueue.sh" --now \
           --id "briefing-$TODAY" --title "Daily briefing ready" \

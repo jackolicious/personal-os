@@ -326,7 +326,7 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
 ## Steps
 
 1. **Identify the meeting type**
-   - 1on1 with direct report or stakeholder → `1on1s/[Name]/sessions/`
+   - 1on1 with direct report or stakeholder → `1on1s/[Name]/sessions/`. `[Name]` is the full name as written in `People/team.md` or `People/stakeholders.md`. Use the person's existing folder if there is one, so nobody ends up with two
    - Team meeting / all-hands → `Meetings/`
    - Customer call → `Meetings/` AND excerpt key quotes to relevant project inputs
 
@@ -347,7 +347,7 @@ the vault. Same rule in `Inbox/CLAUDE.md`, which covers every other ingestion pa
 5. **Update open loops**
    - New commitments → append to `_system/data/open-loops.json`, one per thing someone said they would do. The entry format is in `_system/data/CLAUDE.md`. Always set `title`, `owner` (who said they would do it), `due_date`, `priority`, `status`, `opened_date` (the meeting's date) and `source_files`. Set `context_person` to the other person involved, and `project` when it matches a row in `Projects/CLAUDE.md`
    - For each new loop: generate `slug` — lowercase title, spaces to hyphens, strip all chars except a-z/0-9/hyphens, truncate to 40 chars. If not unique in open-loops.json, append -2, -3.
-   - Closed commitments → set status to "archived"
+   - Then check every open loop whose `owner` or `context_person` was in this meeting. If the meeting shows it was done, set its status to "archived", and set `closed_date` and `closed_in`. Example: "send me the numbers" is done once they give you the numbers
 
 6. **Update action items** → append to `Meetings/action-items.md`
 
@@ -1085,6 +1085,7 @@ Goal: months from now, this vault can answer anything the user raised with Claud
    - Thinner, older or wrong: update it by the rule in `Knowledge/CLAUDE.md`
    - Missing: add it to its one home, with a row in `_index.md` for a new page
    - About a project: it belongs in that project's `CLAUDE.md`, by the update rules in `Projects/CLAUDE.md`, and not in the wiki as well
+   When a fact changed, search the vault for the old one and correct every page that still states it, including Open Questions in `HEARTBEAT.md`. Leave raw copies, summaries, `Inbox/` and `History` as they are.
    Cite the conversation: `(chat YYYY-MM-DD, first 8 characters of its id)`. What Claude said counts only if the user accepted it or asked for the research. Text the user pasted is a source to check, not their view.
 4. For a correction, also follow "Send a correction to its cause" in `_system/workflows/wiki-remember.md`. Nobody is there to approve, so change nothing: add the proposal under `## Open` in `BACKLOG.md`, and one line under Open Questions in `HEARTBEAT.md` so the briefing shows it. Skip it if `BACKLOG.md` already has it. Propose a fix only when the mistake happened twice, broke a written rule, or cost real damage.
 5. If a conversation contradicts `GOALS.md`, `PILLARS.md` or the current focus, add a line under Open Questions in `HEARTBEAT.md`. Do not edit the user's goals, pillars or focus.
