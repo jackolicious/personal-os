@@ -19,21 +19,17 @@ _system/logs/*.log
 ```markdown
 # 30/60/90 Day Objectives
 
-## 30 Days — Learn
-- [ ] Complete all direct report 1on1s
-- [ ] Map cross-functional stakeholders
-- [ ] Understand current product state and roadmap
-- [ ] Identify the top 3 problems the product team faces
+<!-- Edit these. They are starting points, not your goals. -->
 
-## 60 Days — Assess
-- [ ] Draft initial product strategy themes (from 1on1 synthesis)
-- [ ] Run first Cascade update
-- [ ] Identify quick wins vs. structural changes needed
+## 30 Days
+- [ ] [The most important thing to finish this month]
+- [ ] Hold a 1on1 with every direct report
 
-## 90 Days — Act
-- [ ] Publish v1 product strategy
-- [ ] Redesign PDLC for AI-era team
-- [ ] Establish team OS and shared workflows
+## 60 Days
+- [ ] [What should be visibly better by then]
+
+## 90 Days
+- [ ] [The outcome you want to be known for this quarter]
 
 ---
 Last Updated: [DATE]

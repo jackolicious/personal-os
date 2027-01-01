@@ -1,215 +1,105 @@
 # Personal OS
-**Remember everything. Miss nothing. Become a superhuman version of yourself.**
 
-A bootstrap meta-prompt that turns Claude Code + Obsidian into a second brain that keeps your work life on track.
+**Your AI's memory should belong to you.**
 
-**What it is**
+Personal OS is a memory layer in plain markdown, with the tools a busy professional needs on top. It learns from your meetings, your notes and the Claude conversations you choose. It keeps track of what is true now, who you owe, and where each project stands.
 
-Personal OS is built for leaders who are time-poor and information-dense. It ingests your meetings, relationships, decisions, and open loops, keeps them organized, and surfaces them proactively when they matter.
+The files are yours. Read them in any editor, search them, back them up, and take them with you when you change tools.
 
-**Getting set up**
+[See a sample briefing](examples/daily-briefing.md) · [Install](#install) · [What leaves your Mac](#privacy-and-cost)
 
-Dead simple. All you need to do is point Claude Code here. [→ Quickstart](#quickstart)
+## How it works
 
-**Using it**
+| What goes in | What it becomes |
+|---|---|
+| Meeting transcripts | Summaries, commitments with owners and dates, a current profile of each person |
+| Claude conversations | Decisions with their reasons, your opinions, corrections to how your AI works |
+| PDFs, links and notes | Annotated sources you can cite |
+| All of it, over time | A wiki that says what is true now, and a page per project that says where it stands |
 
-- Drop meeting notes, recordings, links, documents, and random ideas into `Inbox/` and the system processes everything automatically.
-- Ask questions, surface open loops, and prep for meetings using the built-in slash commands.
-- It keeps itself current, learns what matters, and proactively flags stale commitments, relationship drift, and other patterns across your work.
+**Memory that stays true.** When something changes, the page is rewritten and the old statement moves to a dated `History`. Each statement cites the meeting, file or conversation it came from. Original sources are never edited.
 
----
+**Projects you can pick up cold.** Each project page holds the outcome, where it stands, what is next and what was decided. Meetings and Claude sessions update it, so a new session starts where the last one stopped.
 
-## What it does
+**Corrections that stick.** When you correct your AI, it proposes a fix to the setting or workflow that caused the mistake, and waits for your yes.
 
-### Runs automatically
+## What you can ask for
 
-| When | What happens |
-|------|-------------|
-| 2am nightly | New notes and transcripts processed into summaries, commitments extracted to open loops, wiki connections made, patterns flagged, indexes refreshed |
-| 2am nightly | Decisions, opinions and corrections from your Claude conversations saved to the wiki. You choose which it may read: this vault only, everything on your Mac, or none |
-| 5am daily | Morning brief generated: open loops with tap-to-close links, today's meetings, recent decisions, relationship health, coaching insight |
-| Sunday 8pm | Week-ahead brief generated: 7-day calendar scan, meetings needing prep flagged, focus blocks suggested for deep-work loops |
+| Command | What you get |
+|---|---|
+| `/personal-os-daily-briefing` | What needs you today: overdue commitments, people you have lost touch with, one recommendation |
+| `/personal-os-1on1-prep [name]` | Open commitments, recent sessions, and a question you have not asked yet |
+| `/personal-os-meeting-prep` | A prep page for each of today's meetings |
+| `/personal-os-week-ahead` | The next seven days, with prep and focus time |
+| `/personal-os-open-loops [filter]` | Commitments by person, project, priority or age |
+| `/personal-os-query [question]` | An answer from your own files, with sources |
+| `/personal-os-decide [title]` | A decision record with one approver and the reason |
+| `/personal-os-brief [topic]` | A written brief, checked before you send it |
+| `/personal-os-cascade` | Weekly updates for your team, your peers and your boss |
+| `/personal-os-remember` | Files something you just said where it belongs |
+| `/personal-os-forget [name] [what]` | Removes it, and keeps it from coming back |
+| `/personal-os-career-evidence` | Your wins with their sources, ready for a review |
 
-All of them run inside `run-nightly.sh`. **Required Mac setting:** System Settings → Battery → Options → "Prevent automatic sleeping when on power adapter"
+There are more for interviews, writing in your voice and processing your inbox.
 
-### On demand
+## Install
 
-| Command | What it does |
-|---------|-------------|
-| `/personal-os-remember` | Tell the system something important — a decision, a commitment, a relationship note — and it files it correctly. Corrections become proposed fixes to the workflow or setting that caused them |
-| `/personal-os-open-loops [filter]` | Review commitments filtered by person, project, priority, or staleness |
-| `/personal-os-1on1-prep [name]` | Pre-read with open loops, last sessions, and a probing question you haven't asked yet |
-| `/personal-os-week-ahead` | Run the week-ahead review any time, not just Sunday |
-| `/personal-os-cascade` | Draft weekly updates for direct reports, cross-functional partners, and the C-suite |
-| `/personal-os-career-evidence` | Review captured accomplishments, star entries, generate a brag doc |
-| `/personal-os-decide [title]` | Open, resume, or close a decision record: DACI, one accountable approver, the logged why |
-| `/personal-os-forget [name] [what]` | Forget a person or a topic about them. Stages the removal, deletes on your go, and stops the nightly from re-deriving it |
-
----
-
-## Design principles
-
-- **Sources are sacred.** Raw transcripts and PDFs are never modified after ingestion.
-- **Pages say what is true now.** When something changes, the wiki statement is rewritten and the old one moves to `History` with its date. A monthly check compares the claims most likely to have gone stale against their sources.
-- **Silence gets reported.** If the nightly job stops, your next Claude session says so.
-- **Context-efficient.** Each tier is loaded at the right abstraction level. A daily briefing costs ~3k tokens in context, not 50k.
-- **Loops close where they open.** Every open loop in the morning briefing includes a tap-to-close link. Tap it on your phone — your mail app opens with a pre-filled subject, you send, and the next morning's briefing marks it done. No manual tracking, no re-surfacing things you already handled. Requires Gmail access (any mechanism — MCP, CLI, or equivalent). Skips gracefully if not connected.
-
----
-
-## Quickstart
+You need a Mac, [Claude Code](https://claude.com/claude-code) and Python 3.
 
 ```bash
 git clone https://github.com/jackolicious/personal-os.git
 bash personal-os/setup.sh
 ```
 
-Setup asks where your vault should go, copies the installer there, and prints one command to run next. That command starts Claude, which interviews you and builds the vault in about 20 minutes. Nothing runs in the background unless you say yes in the interview.
+Setup asks where your vault should go, copies the installer there, and prints one command to run next. That command starts Claude, which interviews you and builds the vault.
 
 Or open this repo in Claude Code and say "install this". It puts your vault in a folder of its own, never in the clone.
 
-**Before your first real session:**
-- Fill in your name, company, start date
-- Add your team roster to `People/team.md`
-- Set your 30/60/90 goals in `GOALS.md`
-- Define your strategic pillars in `PILLARS.md`
-- Create your first 1on1 folders with `/personal-os-new-1on1 [name]`
+**Then try it.** Drop one meeting transcript into `Inbox/`, open Claude in your vault, and run `/personal-os-process-inbox`.
 
-**Day 1 — seed your system:**
-Drop any existing notes, transcripts, or PDFs into `Inbox/`. The next nightly run (2am) processes everything automatically — no pre-sorting required.
+### Add when you want it
 
-**Installing into an existing Obsidian vault?**
-Not recommended — Personal OS adds its own folders and files at the vault root, and a pre-existing `CLAUDE.md` or `.gitignore` may conflict. `setup.sh` will detect this and warn you before proceeding. If you continue, your existing notes won't be touched. Migrate content into `Inbox/` gradually as you want it ingested; don't dump everything in at once.
+- **Overnight runs.** A background job processes new notes at 2am, has a briefing ready at 5am, and looks at the week ahead on Sunday evening. Say yes in the interview, or run `bash _system/scripts/automation.sh on` later. Your Mac has to be on and plugged in. If the job stops, your next Claude session tells you.
+- **Meeting tools.** Granola, Fireflies, Zoom, Otter and Fathom all work once their transcripts reach `Inbox/`. `Inbox/CLAUDE.md` in your vault has the steps for each.
+- **PDFs.** `pip install markitdown`.
+- **Calendar and Gmail.** Connect them in Claude Code for meeting prep and tap-to-close links in your briefing. Everything else works without them.
+- **Obsidian.** A good way to browse the files and sync them to your phone. Any markdown editor will do.
 
----
+## Privacy and cost
 
-## Prerequisites
+- **Where it lives:** in one folder on your Mac. There is no account and no server behind this project.
+- **What leaves your Mac:** the text Claude reads while it works goes to Anthropic, as in any Claude Code session. If you connect Gmail, a calendar or a meeting tool, those services are involved too.
+- **Claude conversations:** the interview asks what the nightly job may read: conversations from this vault only, everything on your Mac, or none. Change it in `_system/data/memory-config.json`.
+- **Cost:** the project is free. Claude's work counts toward your Claude plan, and overnight runs use more of it, mostly in line with how much you drop in.
+- **Other people's words:** transcripts hold things people told you. Check your company's rules before you record or store them.
 
-- [Claude Code](https://claude.ai/code) (CLI)
-- [Obsidian](https://obsidian.md) (optional for Day 1, required for mobile sync)
-- Python + `pip install markitdown` (for PDF ingestion)
-- An always-on Mac (for nightly automation)
-- One AI note-taking tool (see below)
+**What is portable:** the memory. It is markdown, with a few JSON files for commitments and logs. Your vault includes an `AGENTS.md`, so other AI tools can find their way around. The commands and the overnight job are built for Claude Code on a Mac.
 
-### What Inbox accepts
+**To uninstall:** run `bash _system/scripts/automation.sh off`, then delete `~/.cache/personal-os` and your vault folder. Keep the vault if you want the notes.
 
-Drop any of these directly into `Inbox/` — no subfolders needed:
-
-| Type | Examples |
-|------|----------|
-| Transcripts | Granola exports, Fireflies summaries, Zoom/Otter/Fathom .txt or .md files |
-| PDFs | Documents, articles, reports |
-| Markdown notes | Reference material, articles you've copied, scratch notes |
-| Link files | A `.md` file with one or more URLs — the nightly job fetches and annotates each one |
-
-The nightly router reads each file once, classifies it, and applies the right workflow. Anything it can't classify lands in `Inbox/_unrouted.md` and is surfaced in your morning briefing.
-
----
-
-## People tracking
-
-Every stakeholder has a `Last contact` field updated automatically when a session note is processed. The daily briefing flags anyone overdue:
-
-- Direct reports: more than 14 days without contact
-- Stakeholders: more than 21 days without contact
-
-Output: `"Haven't connected with [Name] in X days — open loops: N"`
-
-
----
-
-## Mobile
-
-Obsidian Sync for cross-device access. Set it up when ready. The vault works fine without it on Day 1. For quick capture and briefing delivery to your phone, configure Telegram (`/telegram:configure` in Claude Code).
-
----
-
-## Transcript tool setup
-
-One rule: get transcripts into `Inbox/`. The nightly job handles everything from there.
-
-Most tools support this directly — configure your export folder, webhook, or auto-download to point at `Inbox/`. Tested with Granola, Fireflies, Zoom AI Companion, Otter, and Fathom. `setup.sh` walks you through the config for your tool.
-
----
-
-## Why three-tier immutability
-
-Raw meeting transcripts run 5,000–15,000 tokens each. The three tiers solve context cost while preserving auditability:
-
-| Tier | Examples | Token cost | Rule |
-|------|----------|------------|------|
-| Sources | Transcripts, PDFs, raw URLs | 5k–15k each | Immutable after ingestion |
-| Summaries | Session summaries, source annotations | 300–800 each | Write-once, regeneratable |
-| Synthesis | Wiki, open-loops.json | 100–400 per entry | Kept current, old wiki statements dated in `History`, loops archived and never deleted |
-| Profiles | `1on1s/[Name]/profile.md` | 1k–4k each | Current picture rewritten and cited, Evidence log append-only |
-
-Workflows load summaries and synthesis, not sources. If synthesis logic improves, any summary can be regenerated from its immutable source.
-
----
-
-## Architecture
+## What is in the vault
 
 ```
 vault/
-├── CLAUDE.md              ← Root context (80 lines max, always loaded)
-├── GOALS.md               ← 30/60/90 objectives
-├── HEARTBEAT.md           ← Current focus, upcoming meetings, synthesis state
-├── PILLARS.md             ← Ongoing strategic focus areas with keywords
-├── Inbox/                 ← Drop zone: transcripts, PDFs, markdown notes, link files
-│   ├── _index.md          ← Nightly-maintained queue: file, type, status, date added
-│   ├── _unrouted.md       ← Files the router couldn't classify (surfaced in daily briefing)
-│   └── _archive/          ← Processed originals (system-managed)
-├── 1on1s/
-│   ├── _index.md          ← All people: last session, session count, last contact
-│   ├── _forget.md         ← What you asked the system to forget, enforced by the profile linter
-│   └── [Name]/
-│       ├── sessions/
-│       │   └── _index.md  ← Session list: date, topic, summary link
-│       └── ...
-├── Meetings/
-│   └── _index.md          ← Meeting list: date, title, participants, action items
-├── Projects/              ← Active initiatives
-├── Decisions/             ← Decision records (DACI, one approver, the logged why)
-│   ├── _index.md          ← Portfolio: standalone and project-scoped, status, review date
-│   └── [slug]/decision.md ← Canonical record
-├── People/                ← Team roster + stakeholder map (with last_contact)
+├── CLAUDE.md, AGENTS.md   ← the guide every assistant reads first
+├── GOALS.md, PILLARS.md, HEARTBEAT.md   ← what matters this quarter, always, and this week
+├── Inbox/                 ← drop anything here
+├── Meetings/              ← summaries and action items
+├── 1on1s/, People/        ← a folder per person, your team and stakeholders
+├── Projects/              ← a state page per project
+├── Decisions/             ← decision records
 ├── Knowledge/
-│   ├── annotated/         ← Annotated versions of processed sources (immutable)
-│   └── wiki/
-│       └── _index.md      ← Wiki pages: concepts, sources, last updated
-├── Interviews/
-│   ├── _index.md          ← Active roles: company, stage, status
-│   └── [Role]/
-│       ├── role-context.md
-│       ├── question-bank.md
-│       └── notes/
-├── _system/               ← System-managed (do not edit directly)
-│   ├── data/
-│   │   ├── open-loops.json      ← Commitments with priority, pillar, and due dates
-│   │   ├── decisions.json       ← Decision index the briefing reads, with review dates
-│   │   ├── career-evidence.json ← Captured feedback, outcomes, growth moments
-│   │   └── synthesis-log.json   ← Incremental processing ledger (hash-based)
-│   ├── workflows/          ← Playbooks for each workflow
-│   ├── briefings/          ← Auto-generated daily and week-ahead briefings
-│   ├── templates/          ← Scaffolds for sessions, summaries, person folders
-│   └── logs/               ← Automation logs
-├── profile/
-│   ├── preferences/        ← Modular preference files, auto-tuned over time
-│   └── career/             ← Brag docs saved here
-├── run-nightly.sh         ← Persistent loop: 2am synthesis, 5am briefing, Sunday 8pm week-ahead
-└── .claude/commands/      ← Slash commands: /personal-os-daily-briefing, /personal-os-cascade, etc.
+│   ├── annotated/         ← your sources, summarized and cited
+│   └── wiki/              ← what is true now, by topic
+├── Interviews/            ← roles you are interviewing for
+├── profile/               ← how you write, decide and like to be coached
+└── _system/               ← workflows, data, briefings and logs
 ```
 
----
+It stays quick because most work reads summaries and wiki pages, not raw transcripts. A summary runs a few hundred tokens, where a transcript runs 5,000 to 15,000. Each new file is processed once.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). The most useful contributions are fixes to workflows you have run on real work.
 
-This is a meta prompt, not a deployable app. The most valuable contributions are workflow and data model improvements you've actually run in production.
-
----
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+MIT licensed. See [LICENSE](LICENSE).

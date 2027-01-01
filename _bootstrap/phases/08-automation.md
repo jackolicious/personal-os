@@ -1429,7 +1429,7 @@ from pathlib import Path
 
 MAX_DAYS = {"HEARTBEAT.md": 14, "GOALS.md": 90, "PILLARS.md": 180}
 # Text the templates ship with. Seeing it means nobody filled the file in.
-BLANK = re.compile(r"\[Update weekly|\[Pillar \d+ Name\]|\[What this covers\]|^TBD\b", re.M)
+BLANK = re.compile(r"\[Update weekly|\[The most important thing to finish|\[Pillar \d+ Name\]|\[What this covers\]|^TBD\b", re.M)
 UPDATED = re.compile(r"^Last Updated: *(\d{4}-\d\d-\d\d)", re.M)
 
 

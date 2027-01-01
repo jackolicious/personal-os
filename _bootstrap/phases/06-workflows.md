@@ -1472,7 +1472,7 @@ Brevity rules — enforce strictly:
 - Max 3 bullets per section
 - Goals: specific to this meeting — not generic
 - Cold start (no vault context on any attendee): generate goals/questions from
-  meeting title + roles, framed for a new CPO in listening/learning posture.
+  meeting title + roles, framed for the role and start date in the root `CLAUDE.md`. Someone in their first 90 days is listening and learning.
   Add footer line: "No prior context on [Name] — run `/personal-os-remember` after."
 
 ### Type overlays (append after base)

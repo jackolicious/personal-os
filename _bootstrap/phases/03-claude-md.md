@@ -7,7 +7,7 @@ _Depends on: Phase 1 (directories must exist)_
 # [YOUR NAME] Personal OS
 
 ## Identity
-**Role:** Head of Product | **Company:** [COMPANY] | **Start:** [DATE]
+**Role:** [ROLE] | **Company:** [COMPANY] | **Start:** [DATE]
 
 ## System Map
 | Directory | Purpose |
@@ -42,7 +42,7 @@ _Depends on: Phase 1 (directories must exist)_
 <!-- FILL IN -->
 | Channel | Purpose |
 |---------|---------|
-| #product | Product team |
+| #[your-team] | Your team |
 | #leadership | Exec comms |
 
 ## Commands
@@ -79,6 +79,18 @@ Extract/triage: `claude-haiku-4-5` | Synthesize/draft: `claude-sonnet-5`
 - A real call (deal, price, scope, hire, org move, vendor, commitment) gets a decision record via `/personal-os-decide`, with exactly one accountable approver and the logged why
 - Load `profile/preferences/synthesis.md` for any briefing or synthesis. Workflows load their own specific preference module
 - `_system/` is managed by automation, do not edit files there directly
+```
+
+### `AGENTS.md`
+
+Other AI tools look for this file. It sends them to the same guide, so nothing is written twice.
+
+```markdown
+# For any AI assistant
+
+This folder is its owner's memory. `CLAUDE.md` is the guide for every assistant, not only Claude. Read it first, then the `CLAUDE.md` in any folder you work in, and follow their rules.
+
+Start from `Knowledge/wiki/_index.md` for knowledge, `Projects/CLAUDE.md` for projects, and `1on1s/_index.md` for people. To run a command, read its file in `.claude/commands/` and follow it. Only Claude Code runs the nightly job.
 ```
 
 ### `Inbox/CLAUDE.md`

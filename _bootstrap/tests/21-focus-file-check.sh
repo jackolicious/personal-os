@@ -48,7 +48,7 @@ flags("GOALS", "Hire\nLast Updated: 2026-13-45\n", "invalid", "flags an impossib
 flags("GOALS", None, "missing", "flags a missing file")
 
 p2 = (phases / "02-root-files.md").read_text()
-for name in ("HEARTBEAT", "PILLARS"):
+for name in ("HEARTBEAT", "GOALS", "PILLARS"):
     shipped = re.search(rf"### `{name}\.md`\n\n```markdown\n(.*?)```", p2, re.S).group(1)
     check("Last Updated: [DATE]" in shipped, f"the {name} template carries a date")
     flags(name, shipped.replace("[DATE]", ago(0)), "template text", f"flags the untouched {name} template")
