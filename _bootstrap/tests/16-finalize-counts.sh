@@ -39,9 +39,8 @@ claudemds=$(grep -c '^### `[^`]*CLAUDE\.md`' "$ROOT/_bootstrap/phases/03-claude-
 
 # Preference modules are created in TWO phases: communication.md comes from phase 03, the rest from
 # phase 05. Counting one phase produced a number the user's `ls` would never match.
-# calendar.md is conditional on calendar integration, so it stays out of the unconditional count.
 prefs=$(cat "$ROOT/_bootstrap/phases/03-claude-md.md" "$ROOT/_bootstrap/phases/05-templates.md" \
-        | grep '^### `profile/preferences/' | grep -vc 'created only if')
+        | grep -c '^### `profile/preferences/')
 
 compare "command count"   "$commands"  "$(stated 'command files')"
 compare "workflow count"  "$workflows" "$(stated 'workflow files')"

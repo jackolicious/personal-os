@@ -12,7 +12,6 @@ from pathlib import Path
 
 MARK = re.compile(r"^(?:### |\*\*)`([^`\s]*[\w])`")
 FENCE = re.compile(r"^(`{3,})\w*\s*$")
-SKIP = {"profile/preferences/calendar.md"}      # only for people who connect a calendar
 
 
 def blocks(text):
@@ -37,7 +36,7 @@ def files(phases):
     found = {}
     for phase in sorted(phases.glob("0[1-8]-*.md")):
         for path, content in blocks(phase.read_text(encoding="utf-8")):
-            if path and "[" not in path and path not in SKIP:
+            if path and "[" not in path:
                 if path in found:
                     sys.exit(f"{path} is defined twice")
                 found[path] = content

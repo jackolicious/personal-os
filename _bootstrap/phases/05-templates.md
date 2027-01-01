@@ -242,7 +242,7 @@ Generate one question I haven't asked yet, based on recent themes.
 Flag a source as relevant if it addresses one of the above topics OR connects to an open question in HEARTBEAT.md.
 ```
 
-### `profile/preferences/calendar.md` _(created only if calendar integration is configured)_
+### `profile/preferences/calendar.md`
 
 ```markdown
 # Calendar Preferences
@@ -257,8 +257,10 @@ Flag meetings with ≥ 4 attendees as needing prep review
 - Days to look ahead: 5
 
 ## Calendar source
-[google | apple | none]
-If "none": week-ahead command surfaces loops only, without calendar data
+none
+
+Change it to google or apple once Claude Code can read that calendar. With none, the week-ahead
+command covers commitments only.
 ```
 
 ### `_system/templates/1on1-session.md`

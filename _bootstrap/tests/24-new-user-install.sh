@@ -65,7 +65,7 @@ spec = importlib.util.spec_from_file_location("write_files", root / "_bootstrap/
 writer = importlib.util.module_from_spec(spec); sys.dont_write_bytecode = True; spec.loader.exec_module(writer)
 shipped = writer.files(root / "_bootstrap/phases")
 marks = {m for p in (root / "_bootstrap/phases").glob("0[1-8]*.md") for l in p.read_text().splitlines() if (m := (writer.MARK.match(l) or [None, None])[1])}
-absent = sorted(m for m in marks if "[" not in m and m not in writer.SKIP and m not in shipped)
+absent = sorted(m for m in marks if "[" not in m and m not in shipped)
 check(not absent, f"every file a phase names has content {absent or ''}")
 commands = list((vault / ".claude/commands").glob("*.md"))
 asked = {w for c in commands for w in re.findall(r"_system/workflows/[\w-]+\.md", c.read_text())}
